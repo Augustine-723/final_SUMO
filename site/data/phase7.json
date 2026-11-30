@@ -1,0 +1,69 @@
+{
+  "source": "experiments/phase7/summary.csv and results/phase7/episodes.csv",
+  "episodeAudit": {
+    "episodes": 1000,
+    "pairedCases": 100,
+    "unfinishedVehicleTrips": 152,
+    "unfinishedPedestrianTrips": 0,
+    "collisions": 0,
+    "vehicleTeleports": 18
+  },
+  "featuredScenario": "directional",
+  "scenarios": [
+    {
+      "id": "offpeak",
+      "label": "Off-peak",
+      "description": "Light off-peak arrivals across the approaches.",
+      "results": [
+        { "method": "Fixed-Time", "waitSeconds": 9.9057432432, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "Actuated", "waitSeconds": 7.1358108108, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "DQN", "waitSeconds": 7.2658783784, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 },
+        { "method": "PPO", "waitSeconds": 10.4176801802, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 }
+      ]
+    },
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "description": "Similar demand from all four approaches.",
+      "results": [
+        { "method": "Fixed-Time", "waitSeconds": 12.9745, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "Actuated", "waitSeconds": 9.55325, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "DQN", "waitSeconds": 11.7666666667, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 },
+        { "method": "PPO", "waitSeconds": 32.4125833333, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 }
+      ]
+    },
+    {
+      "id": "directional",
+      "label": "East-heavy",
+      "description": "Directional demand concentrates traffic on the east approach.",
+      "results": [
+        { "method": "Fixed-Time", "waitSeconds": 13.8591503268, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "Actuated", "waitSeconds": 8.6947712418, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "DQN", "waitSeconds": 11.8799019608, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 },
+        { "method": "PPO", "waitSeconds": 58.0991336387, "unfinishedTrips": 152, "runsAffected": 17, "runs": 60 }
+      ]
+    },
+    {
+      "id": "reversal",
+      "label": "Gate reversal",
+      "description": "The dominant flow reverses direction at the gate.",
+      "results": [
+        { "method": "Fixed-Time", "waitSeconds": 11.4282442748, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "Actuated", "waitSeconds": 7.5047709924, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "DQN", "waitSeconds": 11.4238549618, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 },
+        { "method": "PPO", "waitSeconds": 9.2839058524, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 }
+      ]
+    },
+    {
+      "id": "ped_peak",
+      "label": "Pedestrian peak",
+      "description": "Vehicle demand is balanced, with heavier pedestrian arrivals.",
+      "results": [
+        { "method": "Fixed-Time", "waitSeconds": 14.573875, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "Actuated", "waitSeconds": 10.333, "unfinishedTrips": 0, "runsAffected": 0, "runs": 20 },
+        { "method": "DQN", "waitSeconds": 12.474375, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 },
+        { "method": "PPO", "waitSeconds": 39.2292083333, "unfinishedTrips": 0, "runsAffected": 0, "runs": 60 }
+      ]
+    }
+  ]
+}

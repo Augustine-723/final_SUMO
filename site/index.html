@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="A visual overview of DQN and PPO traffic-signal experiments at the NCHU main gate."
+    >
+    <meta name="theme-color" content="#f4f2ec">
+    <title>SUMO Signal Lab | NCHU Main Gate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="SUMO Signal Lab home">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SUMO <span class="brand-light">SIGNAL LAB</span></span>
+        </a>
+        <a
+          class="repo-link"
+          href="https://github.com/Augustine-723/final_SUMO"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>Project repository</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot"></span> PHASE 7 · PAIRED EVALUATION</p>
+            <h1>Learning the rhythm<br>of the <span>intersection.</span></h1>
+            <p class="hero-intro">
+              Reinforcement-learning traffic control at the NCHU main gate,
+              evaluated against conventional signal plans across five demand profiles.
+            </p>
+            <div class="reality-note">
+              <span class="note-icon" aria-hidden="true">↗</span>
+              <p><strong>Real road geometry.</strong> Traffic demand is synthetic—not field-calibrated.</p>
+            </div>
+          </div>
+          <div class="hero-art" aria-label="Diagram of a four-way signalized intersection">
+            <div class="map-label map-label-top">NORTH APPROACH</div>
+            <div class="map-label map-label-bottom">NCHU MAIN GATE</div>
+            <div class="road road-horizontal"></div>
+            <div class="road road-vertical"></div>
+            <div class="lane-mark lane-mark-horizontal"></div>
+            <div class="lane-mark lane-mark-vertical"></div>
+            <span class="road-arrow arrow-left" aria-hidden="true">←</span>
+            <span class="road-arrow arrow-right" aria-hidden="true">→</span>
+            <span class="road-arrow arrow-up" aria-hidden="true">↑</span>
+            <span class="road-arrow arrow-down" aria-hidden="true">↓</span>
+            <div class="junction">
+              <span class="signal signal-ns"><i></i><i></i><i></i></span>
+              <span class="signal signal-ew"><i></i><i></i><i></i></span>
+              <span class="junction-core"></span>
+            </div>
+            <div class="map-coordinate">24°07′ N&nbsp; / &nbsp;120°40′ E</div>
+          </div>
+        </section>
+
+        <section class="replay-section" aria-labelledby="replay-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / SIMULATION REPLAY</p>
+              <h2 id="replay-title">Watch the signal work.</h2>
+            </div>
+            <span class="section-index">SUMO · NCHU</span>
+          </div>
+          <div class="video-frame">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="DQN simulation replay video"
+            >
+              <source src="/final_SUMO/submission/Demo.mp4" type="video/mp4">
+              Sorry, your browser cannot play this video.
+            </video>
+            <div class="video-caption">
+              <span class="play-mark" aria-hidden="true">▶</span>
+              <span id="video-title">DQN simulation replay.</span>
+              <span class="video-caption-detail">Signal control at the NCHU main gate</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="results-section" aria-labelledby="results-title">
+          <div class="section-heading results-heading">
+            <div>
+              <p class="eyebrow">02 / PHASE 7 RESULTS</p>
+              <h2 id="results-title">Same roads. Different demand.</h2>
+            </div>
+            <p class="heading-aside">100 paired route files <span>·</span> 20 traffic seeds/profile</p>
+          </div>
+
+          <div class="scenario-bar">
+            <div>
+              <span class="scenario-label">SCENARIO</span>
+              <p id="scenario-description" class="scenario-description" aria-live="polite"></p>
+            </div>
+            <div
+              class="scenario-tabs"
+              role="group"
+              aria-label="Select traffic scenario"
+              id="scenario-tabs"
+            ></div>
+          </div>
+
+          <div class="results-grid">
+            <div class="chart-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">AVERAGE VEHICLE WAIT</p>
+                  <h3>Seconds per completed trip</h3>
+                </div>
+                <span class="chart-unit">LOWER IS BETTER</span>
+              </div>
+              <div id="wait-chart" class="wait-chart" role="list" aria-label="Mean vehicle wait by policy"></div>
+              <div class="chart-scale" aria-hidden="true"><span>0 s</span><span id="scale-end"></span></div>
+            </div>
+
+            <div class="unfinished-card">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">TRIP COMPLETION</p>
+                  <h3>Unfinished vehicle trips</h3>
+                </div>
+                <span class="completion-icon" aria-hidden="true">↗</span>
+              </div>
+              <div id="unfinished-list" class="unfinished-list" role="list"></div>
+              <p class="count-note">
+                Counts are summed across test runs: 20 runs for each baseline and 60 per learned policy
+                (3 model seeds × 20 traffic seeds). “Runs affected” includes any run with one or more unfinished trips.
+              </p>
+            </div>
+          </div>
+
+          <p class="result-footnote">
+            Vehicle-wait means are averaged across the three trained seeds and 20 paired traffic seeds for DQN/PPO;
+            baseline means use 20 traffic seeds. Values describe completed vehicle trips.
+          </p>
+        </section>
+
+        <section class="loop-section" aria-labelledby="loop-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">03 / CONTROL LOOP</p>
+              <h2 id="loop-title">Observe. Choose. Request.</h2>
+            </div>
+            <span class="loop-time"><span class="status-dot"></span> DECISION EVERY 5 SECONDS</span>
+          </div>
+          <div class="loop-flow">
+            <article class="loop-step">
+              <span class="step-number">01</span>
+              <div class="step-symbol observations" aria-hidden="true">19</div>
+              <h3>Observations</h3>
+              <p>Queue and approaching-vehicle counts, current signal phase, phase timing, episode progress, and pedestrian crossing state.</p>
+              <span class="step-tag">19 FEATURES</span>
+            </article>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <article class="loop-step">
+              <span class="step-number">02</span>
+              <div class="step-symbol policy-symbol" aria-hidden="true"><span>DQN</span><span>PPO</span></div>
+              <h3>Policy decision</h3>
+              <p>The trained policy chooses which legal green direction to request: east–west or north–south.</p>
+              <span class="step-tag">2 ACTIONS</span>
+            </article>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <article class="loop-step">
+              <span class="step-number">03</span>
+              <div class="step-symbol request-symbol" aria-hidden="true">↔</div>
+              <h3>Green-phase request</h3>
+              <p>A shared signal controller applies minimum/maximum green and safe clearance rules before changing phases.</p>
+              <span class="step-tag">EVERY 5 SECONDS</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="downloads-section" aria-labelledby="downloads-title">
+          <div class="downloads-copy">
+            <p class="eyebrow">04 / TAKE A CLOSER LOOK</p>
+            <h2 id="downloads-title">Read the research.<br><span>Explore the artifacts.</span></h2>
+          </div>
+          <div class="download-list">
+            <a class="download-link" href="/final_SUMO/submission/Report.pdf" download>
+              <span class="file-icon" aria-hidden="true">PDF</span>
+              <span><strong>Research report</strong><small>Full experiment and analysis</small></span>
+              <span class="download-arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="download-link" href="/final_SUMO/submission/Presentation.pdf" download>
+              <span class="file-icon" aria-hidden="true">PDF</span>
+              <span><strong>Project slides</strong><small>Presentation deck</small></span>
+              <span class="download-arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="download-link" href="/final_SUMO/submission/Source_Code.zip" download>
+              <span class="file-icon zip-icon" aria-hidden="true">ZIP</span>
+              <span><strong>Source archive</strong><small>Code, checkpoints, and raw results</small></span>
+              <span class="download-arrow" aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a class="brand footer-brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>SUMO <span class="brand-light">SIGNAL LAB</span></span>
+        </a>
+        <p>Research demo · Real site geometry, synthetic demand</p>
+        <a href="https://github.com/Augustine-723/final_SUMO" target="_blank" rel="noreferrer">
+          Augustine-723/final_SUMO <span aria-hidden="true">↗</span>
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>
