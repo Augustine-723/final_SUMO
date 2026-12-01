@@ -1,0 +1,10 @@
+traffic_seed,policy,model_seed,queue_at_switch_veh,longest_sampled_no_north_green_gap_s,post_switch_above_2_excursions_900_to_1350,repeatedly_above_2,recorded_recovery_duration_s,recorded_recovery_time_s
+701,DQN,11,11,65,4,true,418,1318
+701,DQN,22,0,30,0,false,60,960
+701,actuated,,0,60,0,false,60,960
+707,DQN,11,21,65,4,true,401,1301
+707,DQN,22,2,30,1,false,100,1000
+707,actuated,,0,65,0,false,89,989
+718,DQN,11,4,65,4,true,350,1250
+718,DQN,22,3,30,1,false,102,1002
+718,actuated,,0,45,2,true,106,1006
