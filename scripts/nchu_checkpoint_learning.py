@@ -4,7 +4,9 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
+import multiprocessing
 import os
 import platform
 import random
@@ -13,7 +15,10 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import (
+    ProcessPoolExecutor, ThreadPoolExecutor, as_completed,
+)
+from contextlib import redirect_stderr, redirect_stdout
 from importlib.metadata import version
 from pathlib import Path
 
@@ -531,9 +536,48 @@ def evaluation_row(dataset, scenario, traffic_seed, info, controller,
     }
 
 
-def evaluate_all(output_root):
+def evaluate_checkpoint_batch(job):
+    algorithm, seed, episode, checkpoint_path, validation_cases, final_cases = job
+    torch.set_num_threads(1)
+    model = ALGORITHMS[algorithm].load(checkpoint_path, device="cpu")
+    expected_steps = episode * 540
+    if model.num_timesteps != expected_steps:
+        raise ValueError(f"Checkpoint timestep mismatch: {checkpoint_path}")
+    rows = []
+    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+        for scenario, traffic_seed, counts in validation_cases:
+            info = evaluate_model(model, counts, traffic_seed)
+            rows.append(evaluation_row(
+                "phase6_validation", scenario, traffic_seed, info,
+                algorithm, algorithm, seed, episode,
+            ))
+        if final_cases:
+            for scenario, traffic_seed, counts in final_cases:
+                info = evaluate_model(model, counts, traffic_seed)
+                rows.append(evaluation_row(
+                    "phase7_final", scenario, traffic_seed, info,
+                    algorithm, algorithm, seed, episode,
+                ))
+    return rows
+
+
+def evaluate_baseline_case(job):
+    dataset, scenario, traffic_seed, counts = job
+    rows = []
+    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+        for baseline_key, controller in BASELINE_NAMES.items():
+            info = run_baseline(counts, traffic_seed, baseline_key)
+            rows.append(evaluation_row(
+                dataset, scenario, traffic_seed, info, controller
+            ))
+    return rows
+
+
+def evaluate_all(output_root, workers=4):
+    if workers < 1:
+        raise ValueError("Evaluation worker count must be positive")
     protocol, phase6, phase7 = load_protocol()
-    models = []
+    model_jobs = []
     for algorithm in protocol["training"]["algorithms"]:
         for seed in protocol["training"]["training_seeds"]:
             folder = run_directory(output_root, algorithm, seed)
@@ -542,11 +586,7 @@ def evaluate_all(output_root):
                 checkpoint = folder / f"checkpoint-episode-{int(episode):03d}.zip"
                 if sha256(checkpoint) != expected_hash:
                     raise ValueError(f"Checkpoint hash mismatch: {checkpoint}")
-                loaded = ALGORITHMS[algorithm].load(checkpoint, device="cpu")
-                expected_steps = int(episode) * protocol["training"]["decisions_per_episode"]
-                if loaded.num_timesteps != expected_steps:
-                    raise ValueError(f"Checkpoint timestep mismatch: {checkpoint}")
-                models.append((algorithm, seed, int(episode), loaded))
+                model_jobs.append((algorithm, seed, int(episode), checkpoint))
 
     phase6_path = output_root / "checkpoint_validation.csv"
     phase7_path = output_root / "phase7_final_evaluations.csv"
@@ -561,6 +601,33 @@ def evaluate_all(output_root):
     ))
     canonical_routes = {}
     route_observations = {}
+    validation_cases = [
+        (scenario, traffic_seed, DATA / scenario)
+        for scenario in phase6["scenarios"]
+        for traffic_seed in protocol["checkpoint_validation"]["traffic_seeds"]
+    ]
+    phase7_inputs = output_root / "phase7_inputs"
+    final_cases = []
+    for scenario in protocol["final_phase7_comparison"]["phase7_config_profiles"]:
+        counts = profile_file(scenario, phase7_inputs)
+        final_cases.extend(
+            (scenario, traffic_seed, counts)
+            for traffic_seed in protocol["final_phase7_comparison"]["traffic_seeds"]
+        )
+
+    evaluation_jobs = [
+        ("model", algorithm, seed, episode, checkpoint, validation_cases,
+         final_cases if episode == protocol["training"]["episodes"] else [])
+        for algorithm, seed, episode, checkpoint in model_jobs
+    ]
+    evaluation_jobs.extend(
+        ("baseline", dataset, scenario, traffic_seed, counts)
+        for dataset, cases in (
+            ("phase6_validation", validation_cases),
+            ("phase7_final", final_cases),
+        )
+        for scenario, traffic_seed, counts in cases
+    )
 
     def record_route(dataset, scenario, traffic_seed, info):
         key = (dataset, scenario, traffic_seed)
@@ -571,54 +638,47 @@ def evaluate_all(output_root):
         route_observations[key] = route_observations.get(key, 0) + 1
 
     validation_writer = CsvAppend(phase6_path, validation_columns)
-    try:
-        for scenario in phase6["scenarios"]:
-            counts = DATA / scenario
-            for traffic_seed in protocol["checkpoint_validation"]["traffic_seeds"]:
-                for baseline_key, controller in BASELINE_NAMES.items():
-                    info = run_baseline(counts, traffic_seed, baseline_key)
-                    record_route("phase6_validation", scenario, traffic_seed, info)
-                    validation_writer.append(evaluation_row(
-                        "phase6_validation", scenario, traffic_seed, info, controller
-                    ))
-                for algorithm, seed, episode, model in models:
-                    info = evaluate_model(model, counts, traffic_seed)
-                    record_route("phase6_validation", scenario, traffic_seed, info)
-                    validation_writer.append(evaluation_row(
-                        "phase6_validation", scenario, traffic_seed, info,
-                        algorithm, algorithm, seed, episode,
-                    ))
-            print(f"Validated all checkpoints on Phase 6 {scenario}", flush=True)
-    finally:
-        validation_writer.close()
-
     final_writer = CsvAppend(phase7_path, validation_columns)
     try:
-        phase7_inputs = output_root / "phase7_inputs"
-        for scenario in protocol["final_phase7_comparison"]["phase7_config_profiles"]:
-            counts = profile_file(scenario, phase7_inputs)
-            final_models = [
-                (algorithm, seed, model)
-                for algorithm, seed, episode, model in models
-                if episode == protocol["training"]["episodes"]
-            ]
-            for traffic_seed in protocol["final_phase7_comparison"]["traffic_seeds"]:
-                for baseline_key, controller in BASELINE_NAMES.items():
-                    info = run_baseline(counts, traffic_seed, baseline_key)
-                    record_route("phase7_final", scenario, traffic_seed, info)
-                    final_writer.append(evaluation_row(
-                        "phase7_final", scenario, traffic_seed, info, controller
-                    ))
-                for algorithm, seed, model in final_models:
-                    info = evaluate_model(model, counts, traffic_seed)
-                    record_route("phase7_final", scenario, traffic_seed, info)
-                    final_writer.append(evaluation_row(
-                        "phase7_final", scenario, traffic_seed, info,
-                        algorithm, algorithm, seed,
-                        protocol["training"]["episodes"],
-                    ))
-            print(f"Evaluated Phase 7 final matrix {scenario}", flush=True)
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as pool:
+            futures = []
+            for job in evaluation_jobs:
+                if job[0] == "model":
+                    _, algorithm, seed, episode, checkpoint, val_cases, test_cases = job
+                    future = pool.submit(
+                        evaluate_checkpoint_batch,
+                        (algorithm, seed, episode, checkpoint, val_cases, test_cases),
+                    )
+                else:
+                    _, dataset, scenario, traffic_seed, counts = job
+                    future = pool.submit(
+                        evaluate_baseline_case,
+                        (dataset, scenario, traffic_seed, counts),
+                    )
+                futures.append(future)
+
+            for index, future in enumerate(as_completed(futures), start=1):
+                for row in future.result():
+                    dataset = row["dataset"]
+                    scenario = row["scenario"]
+                    traffic_seed = int(row["traffic_seed"])
+                    record_route(dataset, scenario, traffic_seed, row)
+                    writer = (
+                        validation_writer
+                        if dataset == "phase6_validation"
+                        else final_writer
+                    )
+                    writer.append(row)
+                if index % 20 == 0 or index == len(futures):
+                    print(
+                        f"Completed {index}/{len(futures)} evaluation batches",
+                        flush=True,
+                    )
     finally:
+        validation_writer.close()
         final_writer.close()
 
     route_rows = [
@@ -631,7 +691,7 @@ def evaluate_all(output_root):
         }
         for (dataset, scenario, traffic_seed), route_hash in sorted(canonical_routes.items())
     ]
-    expected_phase6_count = 2 + len(models)
+    expected_phase6_count = 2 + len(model_jobs)
     expected_phase7_count = 2 + len(protocol["training"]["algorithms"]) * len(
         protocol["training"]["training_seeds"]
     )
@@ -1263,6 +1323,7 @@ def main():
     all_parser.add_argument("--workers", type=int, default=3)
     eval_parser = subparsers.add_parser("evaluate")
     eval_parser.add_argument("--out", type=Path, required=True)
+    eval_parser.add_argument("--workers", type=int, default=4)
     summary_parser = subparsers.add_parser("summarize")
     summary_parser.add_argument("--out", type=Path, required=True)
     all_run_parser = subparsers.add_parser("all")
@@ -1277,13 +1338,13 @@ def main():
     elif args.command == "train-all":
         run_train_jobs(args.out, args.workers)
     elif args.command == "evaluate":
-        evaluate_all(args.out)
+        evaluate_all(args.out, args.workers)
     elif args.command == "summarize":
         summarize(args.out)
     elif args.command == "all":
         smoke_test()
         run_train_jobs(args.out, args.workers)
-        evaluate_all(args.out)
+        evaluate_all(args.out, args.workers)
         summarize(args.out)
 
 
