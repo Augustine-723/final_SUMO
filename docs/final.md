@@ -35,3 +35,20 @@ python scripts/nchu_submission.py replay/analysis results/phase6 replay/video re
 ```
 
 The report and slides describe the frozen experiment identified above. The CSV tables are rendered from results, while the discussion records the interpretation of that experiment. For a new experiment, update the interpretation and study identifiers before generating a new report.
+
+## Reversal recovery follow-up
+
+`scripts/nchu_reversal_recovery.py` replays the frozen DQN models trained with seeds 11, 22 and 33, plus queue-actuated control, on the Phase 7 `reversal` profile. The 80 episodes use traffic seeds 701–720, the original Phase 7 route files (all 20 route hashes match), and SUMO 1.18. No model is retrained. The northbound approach is `N_in`, the first approach in the configured N/E/S/W order.
+
+The trace records each approach queue and the actual signal phase every five seconds. Recovery is checked against the environment's per-second queue samples: it is the elapsed time after the t=900 demand switch when the northbound queue first completes 60 consecutive seconds at two vehicles or fewer. A run without a qualifying window by t=1800 is reported as `not recovered`.
+
+| Policy | Mean episode peak north queue | Mean episode peak south queue | Mean episode peak total queue | Mean north recovery | Unfinished trips |
+|---|---:|---:|---:|---:|---:|
+| DQN seed 11 | 9.90 | 5.20 | 12.40 | 126.2 s | 0 |
+| DQN seed 22 | 6.20 | 5.05 | 8.10 | 72.6 s | 0 |
+| DQN seed 33 | 6.20 | 5.05 | 8.10 | 72.6 s | 0 |
+| Queue-actuated | 6.35 | 4.95 | 7.65 | 69.5 s | 0 |
+
+Across these matched runs, DQN seed 11 averaged 3.7 more peak northbound vehicles, 4.3 more peak vehicles across all approaches, and 53.6 seconds longer northbound recovery than either DQN seed 22 or 33. Relative to actuated control, seed 11 averaged 3.55 more peak northbound vehicles, 4.75 more peak vehicles overall, and 56.7 seconds longer recovery. Every method recovered in all 20 episodes and all 80 episodes finished without unfinished vehicle trips. These are averages of per-episode maxima and recovery times, not maxima over the aggregate trace.
+
+The committed outputs are [`trace.csv`](../experiments/phase7/reversal_recovery/trace.csv), [`episodes.csv`](../experiments/phase7/reversal_recovery/episodes.csv), [`summary.csv`](../experiments/phase7/reversal_recovery/summary.csv), [`comparison.csv`](../experiments/phase7/reversal_recovery/comparison.csv) and the [north/south queue plot](../experiments/phase7/reversal_recovery/queues_around_switch.png). To reproduce after extracting the frozen model files from `submission/Source_Code.zip`, run `python scripts/nchu_reversal_recovery.py`.

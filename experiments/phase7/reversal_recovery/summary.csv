@@ -1,0 +1,5 @@
+policy,model_seed,episodes,mean_peak_north_queue,mean_peak_south_queue,mean_peak_total_queue,mean_unfinished_vehicles,total_unfinished_vehicles,episodes_with_unfinished_vehicles,recovered_episodes,not_recovered_episodes,mean_north_recovery_seconds,sumo_version
+DQN,11,20,9.9,5.2,12.4,0.0,0,0,20,0,126.2,Eclipse SUMO sumo Version 1.18.0
+DQN,22,20,6.2,5.05,8.1,0.0,0,0,20,0,72.6,Eclipse SUMO sumo Version 1.18.0
+DQN,33,20,6.2,5.05,8.1,0.0,0,0,20,0,72.6,Eclipse SUMO sumo Version 1.18.0
+actuated,,20,6.35,4.95,7.65,0.0,0,0,20,0,69.5,Eclipse SUMO sumo Version 1.18.0

@@ -66,11 +66,13 @@ class Signal:
 class GateEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, counts):
+    def __init__(self, counts, record_step_seconds=False):
         super().__init__()
         self.counts = Path(counts)
         self.bins = load_counts(self.counts)
         self.horizon = 900 * len(self.bins) + 900
+        self.record_step_seconds = record_step_seconds
+        self.last_step_samples = []
         self.action_space = gym.spaces.Discrete(2)
         self.observation_space = gym.spaces.Box(0, 1, (19,), dtype=np.float32)
         self.tmp = None
@@ -108,6 +110,7 @@ class GateEnv(gym.Env):
         self.occupied = False
         self.queues = [0] * 4
         self.vehicles = [0] * 4
+        self.last_step_samples = []
         return self.observation(), {"traffic_seed": self.traffic_seed, "route_sha256": self.route_hash}
 
     def observation(self):
@@ -122,6 +125,7 @@ class GateEnv(gym.Env):
         if not self.action_space.contains(action):
             raise ValueError("Action must be 0 (EW) or 1 (NS)")
         reward = 0
+        self.last_step_samples = []
         for _ in range(5):
             if self.signal.advance(action, self.occupied):
                 self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.states[self.signal.phase])
@@ -136,6 +140,13 @@ class GateEnv(gym.Env):
             self.queues = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_HALTING_NUMBER] for a in ARMS]
             self.vehicles = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_NUMBER] for a in ARMS]
             self.occupied = any(edges[c][tc.LAST_STEP_PERSON_ID_LIST] for c in self.signal.crossings)
+            if self.record_step_seconds:
+                self.last_step_samples.append({
+                    "time_s": self.time,
+                    "phase_index": self.signal.phase,
+                    "phase_state": self.signal.states[self.signal.phase],
+                    "queues": tuple(self.queues),
+                })
             queue = sum(self.queues)
             self.queue_peak = max(queue, self.queue_peak)
             self.queue_sum += queue

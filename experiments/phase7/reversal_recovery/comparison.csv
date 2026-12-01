@@ -1,0 +1,4 @@
+comparison,reference_policy,reference_model_seed,comparison_policy,comparison_model_seed,dqn11_minus_comparison_mean_peak_north_queue_veh,dqn11_minus_comparison_mean_peak_south_queue_veh,dqn11_minus_comparison_mean_peak_total_queue_veh,dqn11_minus_comparison_total_unfinished_vehicles,dqn11_minus_comparison_not_recovered_episodes,dqn11_minus_comparison_mean_north_recovery_seconds
+DQN_seed11_minus_DQN_seed22,DQN,11,DQN,22,3.7,0.15,4.3,0,0,53.6
+DQN_seed11_minus_DQN_seed33,DQN,11,DQN,33,3.7,0.15,4.3,0,0,53.6
+DQN_seed11_minus_actuated,DQN,11,actuated,,3.55,0.25,4.75,0,0,56.7
