@@ -371,8 +371,12 @@ def train_one(algorithm, seed, output_root, episodes=None, checkpoint_episodes=N
                 "sha256": file_hash,
                 "bytes": checkpoint_path.stat().st_size,
                 "reload_timesteps_verified": loaded.num_timesteps,
-                "saved_after_optimizer_update": boundary == 0 or algorithm == "PPO"
-                or step in model._checkpoint_updates,
+                "save_timing": (
+                    "before_learning" if boundary == 0 else "after_optimizer_update"
+                ),
+                "saved_after_optimizer_update": boundary > 0 and (
+                    algorithm == "PPO" or step in model._checkpoint_updates
+                ),
             })
             del loaded
         write_csv(stage / "checkpoints.csv", checkpoint_rows)
@@ -1090,6 +1094,17 @@ def plot_results(output_root, protocol, curve_rows):
 
 def write_findings(output_root, protocol, curve_rows, aggregate_rows,
                    final_rows, final_comparisons):
+    runtime = json.loads(
+        (run_directory(output_root, "DQN", 11) / "run.json").read_text()
+    )
+    versions = runtime["versions"]
+    runtime_summary = (
+        f"Runtime: Python {runtime['python']}, Stable-Baselines3 "
+        f"{versions['stable-baselines3']}, PyTorch {versions['torch']}, "
+        f"Gymnasium {versions['gymnasium']}, TraCI {versions['traci']}, "
+        f"{runtime['sumo']}."
+    )
+
     def curve(algorithm, seed, episode):
         return next(
             float(row["mean_vehicle_wait_s"]) for row in curve_rows
@@ -1113,7 +1128,9 @@ def write_findings(output_root, protocol, curve_rows, aggregate_rows,
         "The main outcome is mean vehicle wait in seconds over **completed "
         "vehicle trips only**. Cumulative queue is vehicle-seconds. Unfinished "
         "vehicles and pedestrians are reported separately. Raw queue reward is "
-        "shown only as a training diagnostic.",
+        f"shown only as a training diagnostic. {runtime_summary} The archived "
+        "Phase 6 training used PyTorch 2.5.1; all six new models used the same "
+        "recorded runtime.",
         "",
         "## Paired validation changes",
         "",
@@ -1182,7 +1199,11 @@ def write_findings(output_root, protocol, curve_rows, aggregate_rows,
             f"was lower than queue-actuated in "
             f"{sum(float(row['wait_change_vs_queue_actuated_s']) < 0 for row in selected_comparisons)}"
             f"/{len(selected_comparisons)} training-seed/scenario comparisons "
-            f"across all five profiles."
+            f"across all five profiles. Mean wait was "
+            f"{mean_value(selected_comparisons, 'wait_change_vs_queue_actuated_s'):+.3f} s "
+            f"and cumulative queue was "
+            f"{mean_value(selected_comparisons, 'queue_change_vs_queue_actuated_vehicle_s'):+.1f} "
+            f"vehicle-seconds relative to queue-actuated across those comparisons."
         )
     lines.extend([
         "",
@@ -1222,12 +1243,20 @@ def summarize(output_root):
             folder = run_directory(output_root, algorithm, seed)
             metadata = json.loads((folder / "run.json").read_text())
             run_metadata.append(metadata)
-            for row in read_csv(folder / "checkpoints.csv"):
+            checkpoint_rows = read_csv(folder / "checkpoints.csv")
+            for row in checkpoint_rows:
+                if int(row["episode"]) == 0:
+                    row["save_timing"] = "before_learning"
+                    row["saved_after_optimizer_update"] = "False"
+                else:
+                    row["save_timing"] = "after_optimizer_update"
+                    row["saved_after_optimizer_update"] = "True"
                 checkpoint_manifest.append({
                     "algorithm": algorithm,
                     "training_seed": seed,
                     **row,
                 })
+            write_csv(folder / "checkpoints.csv", checkpoint_rows)
     write_csv(output_root / "checkpoint_manifest.csv", checkpoint_manifest)
     (output_root / "run_metadata.json").write_text(
         json.dumps(run_metadata, indent=2) + "\n"

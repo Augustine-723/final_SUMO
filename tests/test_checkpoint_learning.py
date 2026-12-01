@@ -30,6 +30,11 @@ class CheckpointLearningProtocolTests(unittest.TestCase):
         self.assertEqual(decay_steps, 8910)
         self.assertEqual(config["exploration_final_eps"], 0.05)
 
+    def test_checkpoint_zero_is_before_learning(self):
+        boundaries = self.protocol["training"]["checkpoint_episodes"]
+        self.assertEqual(boundaries[0], 0)
+        self.assertEqual(boundaries[-1], 150)
+
     def test_final_phase7_seeds_are_fresh_and_disjoint(self):
         final_seeds = set(
             self.protocol["final_phase7_comparison"]["traffic_seeds"]
