@@ -1,0 +1,67 @@
+{
+  "protocol_version": 1,
+  "source_commit": "d385bb3ee31335b7d4c7520da084898a2dd2289c",
+  "source_config_sha256": {
+    "phase6.json": "df898c8ad4ba26f629e922b16b0fbcd8ad3019498851165ed6aac97e5de88bd6",
+    "phase7.json": "21ec6d16e98c91dbe96d3fa7144da30bb2fdbfb3a04090ab9377197c4adcda18"
+  },
+  "training": {
+    "algorithms": ["DQN", "PPO"],
+    "training_seeds": [11, 22, 33],
+    "episodes": 150,
+    "episode_seconds": 2700,
+    "decision_seconds": 5,
+    "decisions_per_episode": 540,
+    "decisions_per_model": 81000,
+    "checkpoint_episodes": [0, 15, 30, 60, 90, 120, 150],
+    "checkpoint_selection": "episode_150_only_for_final_phase7_matrix",
+    "paired_training_schedule": "Phase 6 shuffled profile order and traffic seed formula; identical by algorithm within each training seed",
+    "phase6_epsilon_reference": {
+      "episodes": 30,
+      "exploration_fraction": 0.55,
+      "absolute_decay_steps": 8910,
+      "new_exploration_fraction": 0.11
+    }
+  },
+  "checkpoint_validation": {
+    "phase6_config_scenarios": [
+      "offpeak_synthetic.csv",
+      "morning_synthetic.csv",
+      "evening_synthetic.csv"
+    ],
+    "traffic_seeds": [101, 102],
+    "deterministic": true,
+    "controllers": ["Fixed-Time", "queue-actuated"],
+    "baseline_evaluations_per_case": 1
+  },
+  "final_phase7_comparison": {
+    "phase7_config_profiles": [
+      "offpeak",
+      "balanced",
+      "directional",
+      "reversal",
+      "ped_peak"
+    ],
+    "traffic_seeds": [
+      801, 802, 803, 804, 805, 806, 807, 808, 809, 810,
+      811, 812, 813, 814, 815, 816, 817, 818, 819, 820
+    ],
+    "disjoint_from_phase7_training_and_test_seeds": true,
+    "deterministic": true,
+    "controllers": ["Fixed-Time", "queue-actuated"]
+  },
+  "metrics": {
+    "primary": "mean_vehicle_wait_s",
+    "primary_population": "completed vehicle trips only",
+    "cumulative_queue": "episode_reward negated; queue vehicle-seconds accumulated per simulated second",
+    "unfinished_trips": ["unfinished_vehicles", "unfinished_pedestrians"],
+    "paired_changes": ["episode_0_to_150", "episode_30_to_150"],
+    "learning_curve": "mean validation mean_vehicle_wait_s over the six paired Phase 6 cases for each training seed and checkpoint",
+    "raw_training_reward_plot": "per-episode episode_reward; diagnostic only"
+  },
+  "runtime": {
+    "python": "record actual runtime in run metadata",
+    "sumo": "record actual runtime in run metadata",
+    "packages": "record actual runtime in run metadata"
+  }
+}
