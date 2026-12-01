@@ -1,0 +1,25 @@
+name: Preview training curves
+on:
+  push:
+    branches: [feat/training-curve-preview]
+    paths: ['.github/workflows/training-curve-preview.yml', 'scripts/nchu_training_curve_preview.py']
+permissions:
+  contents: read
+jobs:
+  plot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install matplotlib==3.9.4
+      - run: |
+          python scripts/nchu_training_curve_preview.py submission/Source_Code.zip training-curves.png
+          python -c 'from PIL import Image; im = Image.open("training-curves.png"); assert im.size == (1890, 864); im.verify()'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-curve-preview
+          path: training-curves.png
+          if-no-files-found: error
