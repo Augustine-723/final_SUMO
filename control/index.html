@@ -326,19 +326,155 @@
         grid-template-columns: 1fr;
       }
     }
+
+    #study .study-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    #study .study-head label {
+      flex: 1;
+      min-width: 145px;
+    }
+    #study .study-head select {
+      width: 100%;
+    }
+    .race {
+      display: grid;
+      grid-template-columns: 8em minmax(70px, 1fr) 6em;
+      align-items: center;
+      gap: 15px;
+      margin: 17px 0;
+    }
+    .race b {
+      text-align: right;
+      color: #eefaff;
+      font-family: ui-monospace, monospace;
+    }
+    .race .bar {
+      height: 16px;
+      border-radius: 4px;
+    }
+    #study .bar div {
+      border-radius: 4px;
+    }
+    #study .primary {
+      width: auto;
+    }
+    #study .compare-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+    }
+    #study .dual-stat {
+      border-left: 2px solid #56e5c2;
+      padding-left: 18px;
+      margin: 14px 0;
+    }
+    #study .dual-stat strong {
+      font:
+        600 30px/1.6 ui-monospace,
+        monospace;
+      display: block;
+    }
+    @media (max-width: 850px) {
+      #study .compare-grid {
+        grid-template-columns: 1fr;
+      }
+      .race {
+        grid-template-columns: 6em 1fr 5em;
+        gap: 8px;
+      }
+    }
   </style>
   <header>
     <div class="logo">◩ NCHU <b>智慧交通控制中心</b></div>
     <nav>
       <button data-page="lab" class="on">模擬與訓練</button
+      ><button data-page="study">模型診斷</button
       ><button data-page="film">影片計數</button
       ><button data-page="history">實驗紀錄</button>
     </nav>
     <span class="pill">● 本機模式</span>
   </header>
   <main>
-    <small>TAICHUNG　/　TRAFFIC LAB　　02</small>
+    <small>TAICHUNG　/　TRAFFIC LAB　　03</small>
     <h1 id="title">興大路 × 學府路</h1>
+    <section id="study" hidden>
+      <div class="panel">
+        <small>PAIRED EVALUATION　/　475 RUNS</small>
+        <h2>同一條路線，換一個模型版本會差多少？</h2>
+        <div class="study-head">
+          <label
+            >學習方法<select id="studyAlg">
+              <option>MaskablePPO</option>
+              <option>DoubleDQN</option>
+            </select></label
+          >
+          <label
+            >交通情境<select id="studyProfile">
+              <option value="all">全部五種</option>
+            </select></label
+          >
+          <label
+            >模型種子<select id="studySeed">
+              <option value="all">全部三組</option>
+              <option>11</option>
+              <option>22</option>
+              <option>33</option>
+            </select></label
+          >
+        </div>
+        <small
+          >使用 901–905
+          五組交通種子，等權平均。每個模型的最佳版本由驗證集決定。</small
+        >
+      </div>
+      <div class="compare-grid">
+        <div class="panel">
+          <h2>完成行程車輛的平均等待</h2>
+          <div id="race"></div>
+          <p id="studyHint"></p>
+        </div>
+        <div class="panel">
+          <h2>與前一設定的差值</h2>
+          <div id="effects"></div>
+          <small
+            >負值代表等待縮短。括號內為配對重抽樣 95%
+            區間，只涵蓋交通種子變異。</small
+          >
+        </div>
+      </div>
+      <div class="panel">
+        <h2>同時檢查服務品質</h2>
+        <div id="service"></div>
+        <p>
+          未完成及傳送為各組合計，請搭配回合數解讀。修正率以所有決策為分母。混合控制使用最佳權重，在另一路向多排至少
+          4 輛且允許該動作時修正請求。
+        </p>
+      </div>
+      <div class="panel">
+        <h2>重跑一條路線</h2>
+        <div class="study-head">
+          <label
+            >交通種子<select id="studyTraffic">
+              <option>901</option>
+              <option>902</option>
+              <option>903</option>
+              <option>904</option>
+              <option>905</option>
+            </select></label
+          >
+          <button class="primary" id="studyApply">載入比較設定 →</button>
+        </div>
+        <p>
+          選取全部時預設重跑東向高流量、模型種子
+          33。載入後按「執行實驗」，可用雙畫面同步查看。
+        </p>
+      </div>
+    </section>
     <section id="lab" class="grid">
       <aside class="panel">
         <h2>實驗設定</h2>
@@ -392,7 +528,8 @@
           /></label>
           <label
             >模型版本<select id="point">
-              <option value="final">最終模型</option>
+              <option value="study">同路線比較 · 最終 / 最佳 / 排隊修正</option>
+              <option selected value="final">最終模型</option>
               <option value="midpoint">封存中途模型 · 第 15 回合</option>
               <option value="best">驗證最佳模型</option>
             </select></label

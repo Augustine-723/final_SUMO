@@ -56,7 +56,7 @@ def start(data):
     }:
         raise ValueError("Unknown configuration field")
     if (
-        data["point"] not in ("best", "midpoint", "final")
+        data["point"] not in ("best", "midpoint", "final", "study")
         or type(data["sample"]) is not bool
     ):
         raise ValueError("Invalid checkpoint or sampling mode")
@@ -85,6 +85,17 @@ def start(data):
             raise ValueError("請選一個學習模型")
         data.update(runs={}, profile="Phase6", point="train", sample=False)
     elif data["mode"] == "eval":
+        if data["point"] == "study" and (
+            data["runs"]
+            or data["sample"]
+            or not set(methods).issubset({"Queue", "DoubleDQN", "MaskablePPO"})
+            or not set(methods).intersection({"DoubleDQN", "MaskablePPO"})
+            or len(set(methods)) != len(methods)
+        ):
+            raise ValueError(
+                "配對診斷請使用內建 DoubleDQN 或 MaskablePPO，可加選 Queue"
+            )
+
         for name in methods:
             if name not in LEARN:
                 continue
@@ -102,7 +113,7 @@ def start(data):
                     or data["point"] not in ["final", "best"]
                 ):
                     raise ValueError("訓練紀錄或種子不相符")
-            elif data["point"] not in (
+            elif data["point"] != "study" and data["point"] not in (
                 "final",
                 "midpoint" if name in ("DQN", "PPO") else "best",
             ):
@@ -187,6 +198,9 @@ class Handler(BaseHTTPRequestHandler):
             )
         if path == "/audit":
             with (ROOT / "experiments/control/ppo22.csv").open() as stream:
+                return self.reply(list(csv.DictReader(stream)))
+        if path == "/study":
+            with (ROOT / "experiments/control/trial/summary.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))
         if path == "/archive":
             with (ROOT / "experiments/control/summary.csv").open() as stream:

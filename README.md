@@ -1,5 +1,7 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+> **控制中心 03**　[最佳模型與排隊修正診斷](docs/control-v3.md) · [475 回合配對結果](experiments/control/trial/episodes.csv)
+
 > **控制中心 02**　[雙畫面操作、七種控制器與離線 YOLO](docs/control-v2.md) · [配對評估](experiments/control/summary.csv)
 
 > **新增本機智慧交通控制中心**　[安裝、操作與 PPO 配對實測](docs/control.md) · [介面預覽](docs/control.png) · [原始數據](experiments/control/ppo22.csv)

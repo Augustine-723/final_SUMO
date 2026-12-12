@@ -124,6 +124,26 @@ function models() {
     [...$("runs").querySelectorAll("select")].map((s) => [s.id, s.value]),
   );
   $("runs").replaceChildren();
+  const study = !train() && $("point").value === "study";
+  $("sample").disabled = study;
+  if (study) {
+    $("sample").checked = false;
+    $("random").hidden = true;
+    for (const item of $("methods").querySelectorAll("input")) {
+      item.disabled = !["Queue", "DoubleDQN", "MaskablePPO"].includes(
+        item.value,
+      );
+      if (item.disabled) item.checked = false;
+    }
+    if (!selected().some((m) => m !== "Queue"))
+      document.querySelector('#methods input[value="MaskablePPO"]').checked =
+        true;
+    $("runs").textContent =
+      "依序評估內建最終模型、驗證最佳模型及最佳模型＋排隊修正。";
+    return;
+  }
+  for (const item of $("methods").querySelectorAll("input"))
+    item.disabled = false;
   if (train()) return;
   for (const m of selected().filter((m) => names.indexOf(m) >= 3)) {
     const label = document.createElement("label"),
@@ -368,6 +388,9 @@ function draw() {
     )
     .join("");
   $("action").textContent =
+    (f.requested != null && f.requested !== f.action
+      ? "排隊修正 · 原始請求 " + direction[f.requested] + "　"
+      : "") +
     "決策前時相 " +
     f.before +
     "　請求 " +
@@ -510,8 +533,9 @@ async function watch(id) {
           "未完成車輛",
           "傳送",
           "碰撞",
+          "修正次數",
         ],
-        results.map(({ method, result: v }) => [
+        results.map(({ method, result: v, interventions }) => [
           method,
           num(v.mean_vehicle_wait_s),
           num(v.mean_pedestrian_wait_s),
@@ -520,6 +544,7 @@ async function watch(id) {
           v.unfinished_vehicles,
           v.vehicle_teleports,
           v.collisions,
+          interventions ?? "—",
         ]),
       );
     if (r.events.length === 100 || r.state === "執行中") {
@@ -793,4 +818,113 @@ $("tracks").onchange = async () => {
   } finally {
     $("tracks").value = "";
   }
+};
+
+let trialRows = [];
+const labels = {
+  rule: "Queue",
+  final: "最終模型",
+  best: "驗證最佳",
+  guard: "最佳＋修正",
+};
+const accents = {
+  rule: "#95b7cd",
+  final: "#ffa960",
+  best: "#72b7ff",
+  guard: "#56e5c2",
+};
+for (const opt of $("profile").options)
+  $("studyProfile").add(option(opt.value, opt.text));
+function drawStudy() {
+  const rows = trialRows.filter(
+    (r) =>
+      r.profile === $("studyProfile").value &&
+      r.model === $("studyAlg").value &&
+      r.seed === $("studySeed").value,
+  );
+  if (!rows.length) return;
+  const max = Math.max(...rows.map((r) => +r.wait));
+  $("race").innerHTML = rows
+    .map(
+      (r) =>
+        '<div class="race"><span>' +
+        labels[r.variant] +
+        '</span><div class="bar"><div style="background:' +
+        accents[r.variant] +
+        ";width:" +
+        (100 * r.wait) / max +
+        '%"></div></div><b>' +
+        num(r.wait) +
+        " s</b></div>",
+    )
+    .join("");
+  const guard = rows.find((r) => r.variant === "guard"),
+    diff = +guard.vs_queue;
+  $("studyHint").textContent =
+    "最佳＋修正與 Queue 的車輛平均等待差為 " + num(diff) + " 秒。";
+  $("effects").innerHTML = rows
+    .filter((r) => ["best", "guard"].includes(r.variant))
+    .map(
+      (r) =>
+        '<div class="dual-stat">' +
+        labels[r.variant] +
+        " − " +
+        labels[r.reference] +
+        '<strong style="color:' +
+        accents[r.variant] +
+        '">' +
+        num(r.delta) +
+        " s</strong>[" +
+        num(r.low) +
+        ", " +
+        num(r.high) +
+        "]</div>",
+    )
+    .join("");
+  $("service").innerHTML = table(
+    [
+      "設定",
+      "回合",
+      "行人等待 s",
+      "平均排隊",
+      "未完成車輛",
+      "傳送",
+      "碰撞",
+      "修正率",
+    ],
+    rows.map((r) => [
+      labels[r.variant],
+      r.runs,
+      num(r.ped),
+      num(r.queue),
+      r.incomplete,
+      r.teleports,
+      r.collisions,
+      r.variant === "guard" ? num(r.overrides) + "%" : "—",
+    ]),
+  );
+}
+for (const id of ["studyAlg", "studySeed", "studyProfile"])
+  $(id).onchange = drawStudy;
+get("/study").then((rows) => {
+  trialRows = rows;
+  drawStudy();
+});
+$("studyApply").onclick = () => {
+  $("mode").value = "eval";
+  $("point").value = "study";
+  $("profile").value =
+    $("studyProfile").value === "all" ? "directional" : $("studyProfile").value;
+  $("traffic").value = $("studyTraffic").value;
+  $("seed").value =
+    $("studySeed").value === "all" ? "33" : $("studySeed").value;
+  $("exclusive").checked = false;
+  $("clear").click();
+  controls();
+  for (const item of $("methods").querySelectorAll("input"))
+    item.checked = ["Queue", $("studyAlg").value].includes(item.value);
+  models();
+  references();
+  page("lab");
+  $("go").focus();
 };

@@ -7,7 +7,21 @@ from pathlib import Path
 import torch
 from control_features import StudyEnv
 from control_models import MODELS, RULES, archived, decide, train
+from control_trial import protect
 from nchu_test_policies import profile_file
+
+
+def variants(config):
+    for method in config["methods"]:
+        if config["point"] == "study" and method in MODELS:
+            for key, caption in [
+                ("final", "最終"),
+                ("best", "最佳"),
+                ("guard", "最佳＋排隊修正"),
+            ]:
+                yield method, key, f"{method} · {caption}"
+        else:
+            yield method, config["point"], method
 
 
 def replay(path, config, emit):
@@ -16,11 +30,12 @@ def replay(path, config, emit):
         counts = profile_file(config["profile"], path)
     geometry = path / "geometry.csv"
     paired = None
-    for name in config["methods"]:
+    for name, variant, label in variants(config):
+        interventions = 0
         model = None
         if name in MODELS:
             run = config["runs"].get(name)
-            point = config["point"]
+            point = "best" if variant == "guard" else variant
             if run:
                 if point == "midpoint":
                     raise ValueError("midpoint 僅適用 Phase 6")
@@ -55,10 +70,14 @@ def replay(path, config, emit):
                 for i in conn.lane.getIDList()
                 if not i.startswith(":")
             ]
-            emit(method=name, center=center, roads=roads, horizon=env.horizon, **meta)
+            emit(method=label, center=center, roads=roads, horizon=env.horizon, **meta)
             while True:
                 action, prob = decide(name, env, obs, model, config["sample"])
                 mask = env.action_masks().tolist()
+                requested = action
+                if variant == "guard":
+                    action = protect(action, env.queues, mask)
+                    interventions += int(action != requested)
                 before = env.signal.phase
                 queues = env.queues.copy()
                 obs, reward, term, trunc, info = env.step(action)
@@ -69,7 +88,7 @@ def replay(path, config, emit):
                             x, y = domain.getPosition(uid)
                             points.append([round(x, 1), round(y, 1), uid.split("_")[0]])
                 emit(
-                    method=name,
+                    method=label,
                     time=env.time,
                     walk=getattr(env.signal, "walk", 0),
                     before=before,
@@ -78,13 +97,14 @@ def replay(path, config, emit):
                     queues=queues,
                     after=env.queues,
                     action=action,
+                    requested=requested,
                     probability=prob,
                     mask=mask,
                     reward=reward,
                     points=points,
                 )
                 if term or trunc:
-                    emit(method=name, result=info)
+                    emit(method=label, interventions=interventions, result=info)
                     break
         finally:
             env.close()
