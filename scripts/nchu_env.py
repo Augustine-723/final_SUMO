@@ -66,8 +66,9 @@ class Signal:
 class GateEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, counts):
+    def __init__(self, counts, geometry=None):
         super().__init__()
+        self.geometry = geometry
         self.counts = Path(counts)
         self.bins = load_counts(self.counts)
         self.horizon = 900 * len(self.bins) + 900
@@ -83,7 +84,7 @@ class GateEnv(gym.Env):
         self.tmp = TemporaryDirectory(prefix="nchu-env-")
         self.directory = Path(self.tmp.name)
         try:
-            network(self.directory)
+            network(self.directory, self.geometry)
             net_file = self.directory / "gate.net.xml"
             route_file = self.directory / "gate.rou.xml"
             self.signal = Signal(ET.parse(net_file))
@@ -109,6 +110,16 @@ class GateEnv(gym.Env):
         self.queues = [0] * 4
         self.vehicles = [0] * 4
         return self.observation(), {"traffic_seed": self.traffic_seed, "route_sha256": self.route_hash}
+
+    def action_masks(self):
+        # The fifth second can switch after four prior seconds of this action.
+        phase, elapsed = self.signal.phase, self.signal.elapsed
+        group = phase // 4
+        if phase % 4 or elapsed + 4 < 10:
+            return np.array([group == 0, group == 1])
+        if elapsed >= 45:
+            return np.array([group != 0, group != 1])
+        return np.ones(2, dtype=bool)
 
     def observation(self):
         values = [min(x / 40, 1) for x in self.queues + self.vehicles]

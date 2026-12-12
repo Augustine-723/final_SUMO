@@ -1,0 +1,2 @@
+-r requirements-training.txt
+sb3-contrib==2.4.0

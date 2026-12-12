@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>NCHU · 智慧交通控制中心</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #081119;
+      color: #ecf5f8;
+      font:
+        15px/1.65 system-ui,
+        sans-serif;
+      --mint: #56e5c2;
+      --line: #243845;
+      --muted: #9ab1c0;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 18px 4%;
+      border-bottom: 1px solid var(--line);
+      justify-content: space-between;
+    }
+    .logo {
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--mint);
+    }
+    .logo b {
+      color: white;
+      letter-spacing: 0;
+      margin-left: 12px;
+    }
+    main {
+      max-width: 1480px;
+      width: 92%;
+      margin: 24px auto;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      margin: 8px 0 18px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+    p,
+    small,
+    label,
+    summary {
+      color: var(--muted);
+    }
+    small,
+    .mono {
+      font:
+        13px/1.6 ui-monospace,
+        monospace;
+    }
+    small {
+      letter-spacing: 1px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      background: #0a1721;
+      color: inherit;
+      border: 1px solid #345061;
+      border-radius: 8px;
+      padding: 8px 12px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    a,
+    summary:hover {
+      color: var(--mint);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: wait;
+    }
+    nav button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+    }
+    nav button.on,
+    .pill {
+      color: var(--mint);
+      background: #10322f;
+      border-radius: 7px;
+    }
+    .pill {
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 18px;
+    }
+    .panel {
+      background: #0f1d28;
+      border: 1px solid var(--line);
+      padding: 20px;
+      border-radius: 14px;
+      min-width: 0;
+      margin-bottom: 16px;
+      overflow: auto;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    label input:not([type="checkbox"]),
+    label select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      color: white;
+    }
+    input[type="checkbox"],
+    input[type="range"] {
+      accent-color: var(--mint);
+    }
+    #methods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    #methods label {
+      margin: 0;
+      white-space: nowrap;
+      font-size: 13px;
+      color: white;
+    }
+    .primary {
+      background: var(--mint);
+      color: #06231e !important;
+      border: 0;
+      font-weight: 700;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 11px 9px;
+      border-bottom: 1px solid var(--line);
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 13px;
+    }
+    .bar {
+      height: 12px;
+      background: #233948;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar div {
+      height: 100%;
+      background: var(--mint);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .kpis div {
+      background: #122634;
+      padding: 14px;
+      border-radius: 10px;
+    }
+    .kpis strong {
+      display: block;
+      color: var(--mint);
+      font:
+        600 25px/1.6 ui-monospace,
+        monospace;
+    }
+    canvas,
+    video {
+      width: 100%;
+      background: #08141d;
+      border-radius: 10px;
+      max-height: 480px;
+      object-fit: contain;
+    }
+    #plot {
+      max-height: 115px;
+    }
+    #message {
+      color: #ffc57f;
+      overflow-wrap: anywhere;
+    }
+    details {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 14px;
+    }
+    a {
+      margin-right: 10px;
+    }
+    section[hidden],
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        gap: 3px;
+      }
+      .panel {
+        padding: 14px;
+      }
+      .kpis {
+        gap: 5px;
+      }
+      .kpis div {
+        padding: 7px;
+      }
+      .kpis strong {
+        font-size: 18px;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo">◩ NCHU <b>智慧交通控制中心</b></div>
+    <nav>
+      <button data-page="lab" class="on">模擬與訓練</button
+      ><button data-page="film">影片計數</button
+      ><button data-page="history">實驗紀錄</button>
+    </nav>
+    <span class="pill">● 本機模式</span>
+  </header>
+  <main>
+    <small>TAICHUNG　/　TRAFFIC LAB　　01</small>
+    <h1 id="title">興大路 × 學府路</h1>
+    <section id="lab" class="grid">
+      <aside class="panel">
+        <h2>實驗設定</h2>
+        <label
+          >工作模式<select id="mode">
+            <option value="eval">配對模擬</option>
+            <option value="train">訓練模型</option>
+          </select></label
+        >
+        <label>控制器</label>
+        <div id="methods"></div>
+        <label
+          >模型種子<select id="seed">
+            <option>22</option>
+            <option>11</option>
+            <option>33</option>
+          </select></label
+        >
+        <div id="training" hidden>
+          <label
+            >訓練回合<select id="episodes">
+              <option>3</option>
+              <option>15</option>
+              <option selected>30</option>
+              <option>90</option>
+            </select></label
+          >
+          <p>固定使用校門三種訓練需求，種子 101、102 驗證。3 回合僅供測試。</p>
+        </div>
+        <div id="evaluation">
+          <label
+            >交通需求<select id="profile">
+              <option value="directional">東向高流量</option>
+              <option value="offpeak">離峰</option>
+              <option value="balanced">均衡車流</option>
+              <option value="reversal">車流反轉</option>
+              <option value="ped_peak">行人尖峰</option>
+            </select></label
+          >
+          <label
+            >交通種子<input type="number" id="traffic" value="701"
+          /></label>
+          <label
+            >模型版本<select id="point">
+              <option value="final">最終模型</option>
+              <option value="midpoint">封存中途模型 · 第 15 回合</option>
+              <option value="best">本機驗證最佳模型</option>
+            </select></label
+          >
+          <div id="runs"></div>
+          <label><input type="checkbox" id="sample" /> PPO 隨機推論</label>
+          <label id="random" hidden
+            >推論種子<input id="rng" type="number" value="42"
+          /></label>
+          <details>
+            <summary>匯入需求與其他四岔路</summary>
+            <label
+              >車流 CSV（取代情境）<input id="demand" type="file" accept=".csv"
+            /></label>
+            <label
+              >路口座標 CSV<input id="geometry" type="file" accept=".csv"
+            /></label>
+            <a href="/demand.csv" download>需求範例</a
+            ><a href="/geometry.csv" download>座標範例</a>
+            <p>
+              每臂從同一中心向外排列。NESW
+              方向沿用原號誌與單車道設定。自訂路口為模型移轉測試。
+            </p>
+            <button id="clear">清除匯入</button>
+          </details>
+        </div>
+        <button id="go" class="primary" style="position: sticky; bottom: 10px">
+          執行實驗 →
+        </button>
+        <div id="message" role="alert"></div>
+      </aside>
+      <div>
+        <div id="live" hidden class="panel">
+          <div class="row">
+            <h2 id="job"></h2>
+            <span id="state" class="pill"></span>
+          </div>
+          <div id="links"></div>
+          <div id="playback">
+            <div class="row">
+              <select id="view"></select
+              ><button id="pause">暫停</button
+              ><select id="speed">
+                <option>1×</option>
+                <option selected>5×</option>
+                <option>20×</option>
+                <option>100×</option>
+              </select>
+            </div>
+            <div id="metrics" class="kpis"></div>
+            <canvas width="1000" height="500" id="map"></canvas
+            ><small
+              >北 ↑　藍 汽車　橘 機車　白 行人　｜　中心周圍 160 × 80 m</small
+            >
+            <input
+              type="range"
+              id="seek"
+              style="width: 100%"
+              min="0"
+              value="0"
+            />
+            <div class="mono" id="action"></div>
+            <p>各方向決策前排隊 ／ 北、東、南、西</p>
+            <div id="queues"></div>
+          </div>
+          <p id="lineTitle"></p>
+          <canvas id="plot" width="950" height="110"></canvas>
+          <div id="summary"></div>
+        </div>
+        <div class="panel" id="baseline">
+          <small>PHASE 07　/　ARCHIVE</small>
+          <h2>中興校門 · 歷史基準</h2>
+          <p id="context"></p>
+          <div id="archive"></div>
+          <p>
+            每組 20 個配對車流種子，DQN、PPO 各 3
+            個模型。平均等待僅涵蓋完成行程者。此表固定使用封存的合成需求。
+          </p>
+        </div>
+        <div class="panel" id="diagnosis">
+          <small>POLICY AUDIT　/　PPO 22</small>
+          <h2>東向高流量 · 決策診斷</h2>
+          <p>交通種子 701–705，五組相同路線。選擇下列設定後可重跑其中一組。</p>
+          <div id="audit"></div>
+          <p>
+            最終模型的平均東西向機率為 45.2%，取最高機率時卻只有 2.1%
+            的決策選擇東西向。請搭配未完成車輛總數解讀。
+          </p>
+        </div>
+      </div>
+    </section>
+    <section hidden id="film" class="grid">
+      <aside class="panel">
+        <h2>MP4 轉向計數</h2>
+        <input type="file" id="mp4" accept="video/mp4" />
+        <p>
+          影片留在此瀏覽器。以播放時間分成 15 分鐘區間，最多 2
+          小時。請先對照畫面確認方位。
+        </p>
+        <label
+          >車種<select id="kind">
+            <option value="car">汽車</option>
+            <option value="motorcycle">機車</option>
+            <option value="pedestrian">行人</option>
+          </select></label
+        >
+        <label>來向或行人穿越臂<select id="arm"></select></label
+        ><label>出口<select id="exit"></select></label>
+        <button id="record" class="primary">記錄 1 筆</button
+        ><button id="undo">復原上一筆</button>
+        <p id="count"></p>
+        <label
+          ><input type="checkbox" id="confirm" />
+          已檢查所有時段，同意將未記錄組合視為 0，尾段按完整 15
+          分鐘模擬。</label
+        ><button id="export">匯出模擬需求 CSV</button>
+      </aside>
+      <div class="panel">
+        <video id="video" controls></video>
+        <h2>移動軌跡候選</h2>
+        <p>
+          限固定俯視、北朝上、路口置中的影片。從目前位置播放分析，需經過中心區並離開才列為候選。陰影、遮擋與機車群可能造成誤判。請逐筆確認車種與方向。
+        </p>
+        <button id="scan">開始分析</button> <button id="stop">停止</button>
+        <div id="suggestions"></div>
+        <p>
+          匯出資料標為 synthetic，記錄轉向總量。匯入後 SUMO 會重新抽樣到達時間。
+        </p>
+        <div id="entries"></div>
+      </div>
+    </section>
+    <section hidden id="history" class="panel">
+      <h2>本機實驗紀錄</h2>
+      <div id="records"></div>
+    </section>
+  </main>
+  <script src="/motion.js"></script>
+  <script src="/app.js"></script>
+</html>

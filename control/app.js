@@ -1,0 +1,613 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const get = async (url) => (await fetch(url)).json();
+const num = (n) => (n == null ? "—" : Number(n).toFixed(2));
+const sum = (q) => q.reduce((a, b) => a + b, 0);
+const names = [
+  "Queue",
+  "Fixed",
+  "MaxPressure",
+  "DQN",
+  "PPO",
+  "DoubleDQN",
+  "MaskablePPO",
+];
+const selected = () =>
+  [...document.querySelectorAll("#methods input:checked")].map((i) => i.value);
+const train = () => $("mode").value === "train";
+const table = (head, rows) =>
+  "<table><thead><tr>" +
+  head.map((x) => "<th>" + x + "</th>").join("") +
+  "</tr></thead><tbody>" +
+  rows
+    .map(
+      (row) => "<tr>" + row.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+    )
+    .join("") +
+  "</tbody></table>";
+const bar = (value, max) =>
+  '<div class="bar"><div style="width:' +
+  (100 * value) / Math.max(1, max) +
+  '%"></div></div>';
+const option = (v, t) => new Option(t || v, v);
+let historyRows = [],
+  archive = [],
+  current = "",
+  series = {},
+  results = [],
+  cursor = 0,
+  playing = true,
+  last = 0;
+
+function page(id) {
+  for (const b of document.querySelectorAll("nav button")) {
+    $(b.dataset.page).hidden = b.dataset.page !== id;
+    b.classList.toggle("on", b.dataset.page === id);
+  }
+  if (id === "history") refresh();
+}
+document
+  .querySelectorAll("nav button")
+  .forEach((b) => (b.onclick = () => page(b.dataset.page)));
+function references() {
+  const data = archive.filter((r) => r.scenario === $("profile").value);
+  const metric = (m, k) =>
+    +data.find((r) => r.method === m && r.metric === k).mean;
+  const list = ["fixed", "actuated", "DQN", "PPO"];
+  const waits = list.map((m) => metric(m, "mean_vehicle_wait_s"));
+  $("context").textContent =
+    $("profile").selectedOptions[0].text + "　／　平均車輛等待時間（秒）";
+  $("archive").innerHTML = table(
+    ["控制器", "平均等待比較", "車輛 s", "行人 s", "平均排隊"],
+    list.map((m, i) => [
+      m,
+      bar(waits[i], Math.max(...waits)),
+      num(waits[i]),
+      num(metric(m, "mean_pedestrian_wait_s")),
+      num(metric(m, "mean_total_queue")),
+    ]),
+  );
+}
+function controls() {
+  $("evaluation").hidden = train();
+  $("training").hidden = !train();
+  $("methods").innerHTML = names
+    .slice(train() ? 3 : 0)
+    .map(
+      (m) =>
+        '<label><input type="' +
+        (train() ? "radio" : "checkbox") +
+        '" name="policies" value="' +
+        m +
+        '" ' +
+        ((train() ? m === "MaskablePPO" : ["Queue", "PPO"].includes(m))
+          ? "checked"
+          : "") +
+        "> " +
+        m +
+        "</label>",
+    )
+    .join("");
+  models();
+}
+function models() {
+  const saved = Object.fromEntries(
+    [...$("runs").querySelectorAll("select")].map((s) => [s.id, s.value]),
+  );
+  $("runs").replaceChildren();
+  if (train()) return;
+  for (const m of selected().filter((m) => names.indexOf(m) >= 3)) {
+    const label = document.createElement("label"),
+      s = document.createElement("select");
+    label.textContent = m + " 來源";
+    s.id = "run" + m;
+    if (["DQN", "PPO"].includes(m) && $("point").value !== "best")
+      s.add(option("", "Phase 6 封存"));
+    if ($("point").value !== "midpoint") {
+      for (const r of historyRows.filter(
+        (r) =>
+          r.mode === "train" &&
+          r.methods[0] === m &&
+          r.seed === +$("seed").value &&
+          r.state === "完成",
+      ))
+        s.add(option(r.id, r.id.slice(0, 14) + " · " + r.episodes + " 回合"));
+    }
+    if (!s.length) s.add(option("", "尚無模型，請先訓練"));
+    if (saved[s.id] && [...s.options].some((o) => o.value === saved[s.id]))
+      s.value = saved[s.id];
+    label.append(s);
+    $("runs").append(label);
+  }
+}
+async function refresh() {
+  historyRows = await get("/history");
+  models();
+  $("records").innerHTML = table(
+    ["時間", "工作", "控制器", "情境", "交通 / 模型種子", "版本", "狀態", ""],
+    historyRows.map((r) => [
+      r.id.slice(0, 14),
+      r.mode,
+      r.methods.join(" · "),
+      r.profile,
+      r.mode === "train" ? r.seed : r.traffic + " / " + r.seed,
+      r.mode === "train"
+        ? r.episodes + " 回合"
+        : r.point + (r.sample ? " · RNG " + r.rng : ""),
+      r.state,
+      '<button data-id="' + r.id + '">開啟</button>',
+    ]),
+  );
+  $("records")
+    .querySelectorAll("button")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          page("lab");
+          watch(b.dataset.id);
+        }),
+    );
+}
+$("mode").onchange = controls;
+for (const id of ["seed", "point", "methods"]) $(id).onchange = models;
+$("sample").onchange = () => ($("random").hidden = !$("sample").checked);
+$("profile").onchange = references;
+$("clear").onclick = () => {
+  $("geometry").value = $("demand").value = "";
+};
+$("go").onclick = async () => {
+  $("message").textContent = "";
+  $("go").disabled = true;
+  try {
+    const cfg = { methods: selected(), runs: {}, sample: $("sample").checked };
+    for (const id of ["mode", "profile", "point"]) cfg[id] = $(id).value;
+    for (const id of ["traffic", "rng", "episodes", "seed"])
+      cfg[id] = +$(id).value;
+    for (const s of $("runs").querySelectorAll("select"))
+      if (s.value) cfg.runs[s.id.slice(3)] = s.value;
+    if (!train())
+      for (const id of ["geometry", "demand"])
+        if ($(id).files.length) cfg[id] = await $(id).files[0].text();
+    const response = await fetch("/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(cfg),
+    });
+    const value = await response.json();
+    if (!response.ok) throw Error(value);
+    await watch(value);
+  } catch (e) {
+    $("message").textContent = e.message;
+    $("go").disabled = false;
+  }
+};
+function plot(values) {
+  const c = $("plot").getContext("2d");
+  c.clearRect(0, 0, 950, 110);
+  const lo = Math.min(...values),
+    hi = Math.max(...values);
+  c.strokeStyle = "#56e5c2";
+  c.lineWidth = 2;
+  c.beginPath();
+  values.forEach((v, i) =>
+    c.lineTo(
+      5 + (940 * i) / Math.max(1, values.length - 1),
+      102 - (94 * (v - lo)) / Math.max(1, hi - lo),
+    ),
+  );
+  c.stroke();
+}
+function draw() {
+  const s = series[$("view").value];
+  if (!s || !s.frames.length) return;
+  cursor = Math.min(cursor, s.frames.length - 1);
+  const f = s.frames[cursor];
+  $("seek").max = s.frames.length - 1;
+  $("seek").value = cursor;
+  const ctx = $("map").getContext("2d");
+  ctx.clearRect(0, 0, 1000, 500);
+  const xy = ([x, y]) => [
+    500 + (x - s.center[0]) * 6.25,
+    250 - (y - s.center[1]) * 6.25,
+  ];
+  ctx.strokeStyle = "#263c4c";
+  ctx.lineWidth = 17;
+  for (const road of s.roads) {
+    ctx.beginPath();
+    for (const p of road) ctx.lineTo(...xy(p));
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#263c4c";
+  ctx.fillRect(454, 204, 92, 92);
+  for (const [x, y, k] of f.points) {
+    ctx.fillStyle = {
+      car: "#67bfff",
+      motorcycle: "#ffb257",
+      pedestrian: "#fff",
+    }[k];
+    ctx.beginPath();
+    ctx.arc(...xy([x, y]), k === "car" ? 7 : 4, 0, 7);
+    ctx.fill();
+  }
+  [
+    [583, 268],
+    [418, 232],
+    [482, 333],
+    [518, 167],
+  ].forEach(([x, y], i) => {
+    ctx.fillStyle =
+      Math.floor(i / 2) !== Math.floor(f.phase / 4) || f.phase % 4 === 3
+        ? "#ff6868"
+        : f.phase % 4 === 2
+          ? "#ffc55c"
+          : "#54e9ae";
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, 7);
+    ctx.fill();
+  });
+  const direction = ["東西", "南北"];
+  $("metrics").innerHTML = ["模擬秒數", "當前排隊", "本步獎勵"]
+    .map(
+      (k, i) =>
+        "<div>" +
+        k +
+        "<strong>" +
+        [f.time, sum(f.after), f.reward][i] +
+        "</strong></div>",
+    )
+    .join("");
+  $("action").textContent =
+    "決策前時相 " +
+    f.before +
+    "　請求 " +
+    direction[f.action] +
+    "　→　" +
+    direction[Math.floor(f.phase / 4)] +
+    ["綠燈", "行人清空", "黃燈", "全紅"][f.phase % 4] +
+    " " +
+    f.elapsed +
+    " s　可選 " +
+    direction.filter((d, i) => f.mask[i]).join(" / ") +
+    (f.probability
+      ? "　P(東西) " + (f.probability[0] * 100).toFixed(1) + "%"
+      : "");
+  $("queues").textContent = f.queues.join("　 /　 ");
+  $("lineTitle").textContent = "排隊車輛總數　·　每 5 秒取樣";
+  plot(s.frames.slice(0, cursor + 1).map((v) => sum(v.after)));
+}
+function play(on) {
+  playing = on;
+  $("pause").textContent = on ? "暫停" : "播放";
+}
+$("pause").onclick = () => {
+  if (!playing && cursor === +$("seek").max) cursor = 0;
+  play(!playing);
+};
+$("seek").oninput = () => {
+  play(false);
+  cursor = +$("seek").value;
+  draw();
+};
+$("view").onchange = () => {
+  cursor = 0;
+  draw();
+  play(true);
+};
+setInterval(() => {
+  const s = series[$("view").value];
+  if (!s || !playing || cursor >= s.frames.length - 1) return;
+  if (Date.now() - last >= 5000 / parseInt($("speed").value)) {
+    cursor++;
+    last = Date.now();
+    draw();
+  }
+}, 50);
+async function watch(id) {
+  current = id;
+  series = {};
+  results = [];
+  cursor = 0;
+  play(true);
+  $("live").hidden = false;
+  $("playback").hidden = true;
+  $("view").replaceChildren();
+  $("summary").innerHTML =
+    $("links").innerHTML =
+    $("lineTitle").textContent =
+      "";
+  plot([]);
+  const cfg = await get("/" + id + "/config.json");
+  if (id !== current) return;
+  $("title").textContent = cfg.custom ? "自訂四岔路" : "興大路 × 學府路";
+  $("job").textContent =
+    cfg.profile +
+    " · " +
+    cfg.methods.join(" / ") +
+    " · Seed " +
+    cfg.seed +
+    (cfg.mode === "eval"
+      ? " · " +
+        cfg.traffic +
+        " · " +
+        cfg.point +
+        (cfg.sample ? " · RNG " + cfg.rng : "")
+      : "");
+  $("go").disabled = true;
+  let offset = 0;
+  const rewards = [];
+  async function poll() {
+    const r = await get("/" + id + "/" + offset);
+    if (id !== current) return;
+    offset = r.offset;
+    $("state").textContent = r.state;
+    for (const e of r.events) {
+      if (e.roads) {
+        series[e.method] = { ...e, frames: [] };
+        $("view").add(option(e.method));
+      }
+      if (e.time) series[e.method].frames.push(e);
+      if (e.result) results.push(e);
+      if (e.episode) {
+        rewards.push(e.reward);
+        $("lineTitle").textContent =
+          "訓練回報 · 回合 " +
+          e.episode +
+          " / " +
+          cfg.episodes +
+          "　" +
+          e.reward;
+        plot(rewards);
+      }
+      if (e.validation)
+        $("summary").textContent =
+          "第 " +
+          e.validation +
+          " 回合驗證　未完成 / 異常 / 平均排隊　" +
+          e.score.map(num).join(" / ");
+    }
+    if (Object.keys(series).length) {
+      $("playback").hidden = false;
+      draw();
+    }
+    if (results.length)
+      $("summary").innerHTML = table(
+        [
+          "控制器",
+          "車輛等待 s",
+          "行人等待 s",
+          "平均排隊",
+          "到達",
+          "未完成車輛",
+          "傳送",
+          "碰撞",
+        ],
+        results.map(({ method, result: v }) => [
+          method,
+          num(v.mean_vehicle_wait_s),
+          num(v.mean_pedestrian_wait_s),
+          num(v.mean_total_queue),
+          v.vehicle_arrivals,
+          v.unfinished_vehicles,
+          v.vehicle_teleports,
+          v.collisions,
+        ]),
+      );
+    if (r.events.length === 100 || r.state === "執行中") {
+      setTimeout(poll, r.events.length === 100 ? 0 : 650);
+      return;
+    }
+    $("go").disabled = false;
+    const files = ["config.json", "log.txt", "events.jsonl"];
+    if (cfg.mode === "train" && r.state === "完成")
+      files.push("training.csv", "validation.csv", "selection.json");
+    $("links").innerHTML = files
+      .map((f) => '<a download href="/' + id + "/" + f + '">' + f + "</a>")
+      .join("");
+    if (r.state !== "完成")
+      $("message").textContent = "執行中斷，請查看 log.txt";
+    await refresh();
+  }
+  await poll();
+}
+for (const id of ["arm", "exit"]) for (const a of "NESW") $(id).add(option(a));
+$("exit").value = "E";
+let entries = [],
+  source;
+function tally() {
+  $("count").textContent = "已記錄 " + entries.length + " 筆";
+  $("entries").textContent = entries
+    .slice(-10)
+    .map((e) => e.join(" / "))
+    .join("　｜　");
+  $("confirm").checked = false;
+}
+$("mp4").onchange = () => {
+  if (!$("mp4").files.length) return;
+  stopScan();
+  candidates = [];
+  renderCandidates();
+  if (source) URL.revokeObjectURL(source);
+  source = URL.createObjectURL($("mp4").files[0]);
+  $("video").src = source;
+  entries = [];
+  tally();
+};
+$("record").onclick = () => {
+  const v = $("video"),
+    a = $("arm").value,
+    k = $("kind").value,
+    b = k === "pedestrian" ? a : $("exit").value;
+  if (
+    !v.duration ||
+    v.duration > 7200 ||
+    v.currentTime >= v.duration ||
+    (a === b && k !== "pedestrian")
+  )
+    return alert("請確認影片、時間與方向，車輛不可迴轉");
+  entries.push([Math.floor(v.currentTime), a, b, k]);
+  tally();
+};
+$("undo").onclick = () => {
+  entries.pop();
+  tally();
+};
+$("export").onclick = async () => {
+  if (!$("confirm").checked || !entries.length)
+    return alert("請先完成記錄與確認");
+  const template = (await (await fetch("/demand.csv")).text())
+    .trim()
+    .split(/\r?\n/);
+  const lines = [template[0]];
+  for (let t = 0; t < $("video").duration; t += 900) {
+    for (const line of template.slice(1, 29)) {
+      const [a, b, k] = line.split(",").slice(5, 8);
+      const n = entries.filter(
+        ([s, x, y, z]) =>
+          s >= t && s < t + 900 && x === a && y === b && z === k,
+      ).length;
+      lines.push(
+        ["nchu_gate", "synthetic", "manual_video", "", t, a, b, k, n].join(","),
+      );
+    }
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([lines.join("\n")], { type: "text/csv" }),
+  );
+  link.download = "video-demand.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+controls();
+refresh();
+get("/archive").then((data) => {
+  archive = data;
+  references();
+});
+
+let candidates = [],
+  scanner;
+function stopScan() {
+  clearInterval(scanner);
+  scanner = null;
+  $("scan").disabled = false;
+  $("video").pause();
+}
+function renderCandidates() {
+  const box = $("suggestions");
+  box.replaceChildren();
+  box.append("待確認 " + candidates.length + " 筆");
+  for (const entry of candidates.slice(0, 10)) {
+    const [time, a, b] = entry,
+      row = document.createElement("div");
+    row.className = "row";
+    row.textContent = time + " s　" + a + " → " + b;
+    for (const [text, kind] of [
+      ["重看", "play"],
+      ["汽車", "car"],
+      ["機車", "motorcycle"],
+      ["略過", "skip"],
+    ]) {
+      const btn = document.createElement("button");
+      btn.textContent = text;
+      btn.onclick = () => {
+        if (kind === "play") {
+          stopScan();
+          $("video").currentTime = time;
+          return;
+        }
+        if (kind !== "skip") {
+          entries.push([...entry, kind]);
+          tally();
+        }
+        candidates.splice(candidates.indexOf(entry), 1);
+        renderCandidates();
+      };
+      row.append(btn);
+    }
+    box.append(row);
+  }
+}
+$("stop").onclick = stopScan;
+$("video").onended = stopScan;
+$("scan").onclick = async () => {
+  const v = $("video");
+  if (!v.videoWidth || !v.duration || v.duration > 7200)
+    return alert("請先載入 2 小時以內的 MP4");
+  const canvas = document.createElement("canvas");
+  canvas.width = 200;
+  canvas.height = Math.max(
+    32,
+    Math.min(360, Math.round((200 * v.videoHeight) / v.videoWidth)),
+  );
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }),
+    detector = new Motion(canvas.width, canvas.height);
+  await v.play();
+  $("scan").disabled = true;
+  let previous = -1;
+  scanner = setInterval(() => {
+    if (v.paused) {
+      stopScan();
+      return;
+    }
+    if (v.seeking || previous === v.currentTime) return;
+    previous = v.currentTime;
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const rows = detector.step(
+      ctx.getImageData(0, 0, canvas.width, canvas.height).data,
+      previous,
+    );
+    if (rows.length) {
+      candidates.push(...rows);
+      renderCandidates();
+    }
+  }, 100);
+};
+
+get("/audit").then((rows) => {
+  const variants = [
+    "Queue",
+    "最終 · 確定",
+    "中途 · 確定",
+    "最終 · 隨機 42",
+    "最終 · 隨機 43",
+  ];
+  const groups = variants.map((_, i) => rows.filter((r, j) => j % 5 === i));
+  $("audit").innerHTML = table(
+    ["設定", "車輛等待 s", "未完成合計", "東西向請求", ""],
+    groups.map((g, i) => [
+      variants[i],
+      num(sum(g.map((r) => +r.mean_vehicle_wait_s)) / g.length),
+      sum(g.map((r) => +r.unfinished_vehicles)),
+      num((sum(g.map((r) => +r.ew_requests)) / (540 * g.length)) * 100) + "%",
+      '<button data-variant="' + i + '">套用</button>',
+    ]),
+  );
+  $("audit")
+    .querySelectorAll("button")
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          const v = groups[+b.dataset.variant][0];
+          $("mode").value = "eval";
+          $("seed").value = "22";
+          $("profile").value = "directional";
+          $("traffic").value = "701";
+          $("point").value = v.point || "final";
+          $("sample").checked = v.sample === "True";
+          $("rng").value = v.rng || 42;
+          $("sample").onchange();
+          $("clear").click();
+          $("runs").replaceChildren();
+          controls();
+          references();
+          if (v.method === "Queue") {
+            document.querySelector('#methods input[value="PPO"]').checked =
+              false;
+            models();
+          }
+          $("go").scrollIntoView({ block: "center" });
+          $("go").focus();
+        }),
+    );
+});

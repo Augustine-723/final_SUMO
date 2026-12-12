@@ -1,5 +1,7 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+> **新增本機智慧交通控制中心**　[安裝、操作與 PPO 配對實測](docs/control.md) · [介面預覽](docs/control.png) · [原始數據](experiments/control/ppo22.csv)
+
 強化學習期末專題。正式研究路口為臺中市南區興大路 × 學府路（國立中興大學校門口）。目標是在此路口，比較 Fixed-Time、DQN 與 PPO 面對時變實測車流的表現。第一階段用合成十字路口驗證環境。每個進口一條直行車道，採固定時制；真實地圖、行人與模型訓練排在後續階段。
 
 ## 安裝

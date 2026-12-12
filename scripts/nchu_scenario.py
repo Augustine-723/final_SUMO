@@ -13,22 +13,32 @@ from xml.etree import ElementTree as ET
 from nchu_demand import ARMS, ROOT, load_counts, routes, write_xml
 
 
-def network(out):
+def network(out, geometry=None):
     nodes = ET.Element("nodes")
     edges = ET.Element("edges")
     crossings = ET.Element("connections")
     ET.SubElement(nodes, "node", id="gate", x="0", y="0", type="traffic_light")
     shapes = {a: [] for a in ARMS}
-    with (ROOT / "sumo/nchu/geometry.csv").open() as stream:
+    with (geometry or ROOT / "sumo/nchu/geometry.csv").open(encoding="utf-8-sig") as stream:
+        origin = None
         for row in csv.DictReader(stream):
             lat, lon = float(row["latitude"]), float(row["longitude"])
-            x = math.radians(lon - 120.6751494) * 6371000 * math.cos(math.radians(24.1241218))
-            y = math.radians(lat - 24.1241218) * 6371000
+            if origin is None:
+                origin = (lat, lon) if geometry else (24.1241218, 120.6751494)
+            x = math.radians(lon - origin[1]) * 6371000 * math.cos(math.radians(origin[0]))
+            y = math.radians(lat - origin[0]) * 6371000
             point = (f"{x:.2f}", f"{y:.2f}")
             points = shapes[row["arm"]]
             if not points or points[-1] != point:
                 points.append(point)
     for arm, points in shapes.items():
+        if geometry:
+            if len(points) < 2 or tuple(map(float, points[0])) != (0, 0):
+                raise ValueError("Each arm must start at the same centre and have an endpoint")
+            x, y = map(float, points[-1])
+            forward, side = {"N": (y,x), "E": (x,y), "W": (-x,y), "S": (-y,x)}[arm]
+            if not (20 <= forward <= 2000 and abs(side) < forward):
+                raise ValueError(f"Check bearing and length of {arm} (20–2000 m)")
         x, y = points[-1]
         ET.SubElement(nodes, "node", id=arm, x=x, y=y)
         for side, origin, dest, coords in (("in", arm, "gate", points[::-1]), ("out", "gate", arm, points)):
