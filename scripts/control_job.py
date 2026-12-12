@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 import torch
+from control_features import StudyEnv
 from control_models import MODELS, RULES, archived, decide, train
-from nchu_env import GateEnv
 from nchu_test_policies import profile_file
 
 
@@ -31,7 +31,18 @@ def replay(path, config, emit):
         elif name not in RULES:
             raise ValueError(name)
         torch.manual_seed(config["rng"])
-        env = GateEnv(counts, geometry if geometry.exists() else None)
+        options = {}
+        if name in MODELS and config["runs"].get(name):
+            options = json.loads(
+                (path.parent / config["runs"][name] / "config.json").read_text()
+            ).get("features", {})
+        env = StudyEnv(
+            counts,
+            geometry if geometry.exists() else None,
+            extended=options.get("extended", False),
+            balanced=options.get("balanced", False),
+            exclusive=config.get("features", {}).get("exclusive", False),
+        )
         try:
             obs, meta = env.reset(seed=config["traffic"])
             if paired and paired != meta["route_sha256"]:
@@ -60,6 +71,7 @@ def replay(path, config, emit):
                 emit(
                     method=name,
                     time=env.time,
+                    walk=getattr(env.signal, "walk", 0),
                     before=before,
                     phase=env.signal.phase,
                     elapsed=env.signal.elapsed,
@@ -87,7 +99,14 @@ def main(path):
             print(json.dumps(event, ensure_ascii=False), file=stream)
 
         if config["mode"] == "train":
-            train(config["methods"][0], config["seed"], config["episodes"], path, emit)
+            train(
+                config["methods"][0],
+                config["seed"],
+                config["episodes"],
+                path,
+                emit,
+                config.get("features"),
+            )
         else:
             replay(path, config, emit)
     (path / "done").touch()

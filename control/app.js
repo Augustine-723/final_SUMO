@@ -50,23 +50,52 @@ document
   .querySelectorAll("nav button")
   .forEach((b) => (b.onclick = () => page(b.dataset.page)));
 function references() {
-  const data = archive.filter((r) => r.scenario === $("profile").value);
-  const metric = (m, k) =>
-    +data.find((r) => r.method === m && r.metric === k).mean;
-  const list = ["fixed", "actuated", "DQN", "PPO"];
-  const waits = list.map((m) => metric(m, "mean_vehicle_wait_s"));
+  const data = archive.filter((r) => r.profile === $("profile").value);
+  if (!data.length) return;
+  const key = $("sort").value;
+  data.sort((a, b) => Number(a[key]) - Number(b[key]));
+  const max = Math.max(...data.map((r) => Number(r[key])));
   $("context").textContent =
-    $("profile").selectedOptions[0].text + "　／　平均車輛等待時間（秒）";
+    $("profile").selectedOptions[0].text +
+    "　／　按" +
+    $("sort").selectedOptions[0].text +
+    "排序";
   $("archive").innerHTML = table(
-    ["控制器", "平均等待比較", "車輛 s", "行人 s", "平均排隊"],
-    list.map((m, i) => [
-      m,
-      bar(waits[i], Math.max(...waits)),
-      num(waits[i]),
-      num(metric(m, "mean_pedestrian_wait_s")),
-      num(metric(m, "mean_total_queue")),
+    [
+      "控制器",
+      "相對長度",
+      "車輛 s",
+      "行人 s",
+      "排隊",
+      "未完成／回合",
+      "傳送／回合",
+      "對 Queue 差值 s（95% CI）",
+    ],
+    data.map((r) => [
+      r.method,
+      bar(+r[key], max),
+      num(r.wait_s),
+      num(r.ped_s),
+      num(r.queue),
+      num(r.unfinished_per_run),
+      num(r.teleports_per_run),
+      r.method === "Queue"
+        ? "基準"
+        : num(r.delta_s) + " [" + num(r.ci_low) + ", " + num(r.ci_high) + "]",
     ]),
   );
+}
+$("sort").onchange = references;
+function featuresLabel(cfg) {
+  const o = cfg.features || {};
+  return [
+    o.extended ? "28D" : "",
+    o.balanced ? "多目標" : "",
+    o.exclusive ? "行人專用" : "",
+  ]
+    .filter(Boolean)
+    .map((x) => " · " + x)
+    .join("");
 }
 function controls() {
   $("evaluation").hidden = train();
@@ -103,6 +132,16 @@ function models() {
     s.id = "run" + m;
     if (["DQN", "PPO"].includes(m) && $("point").value !== "best")
       s.add(option("", "Phase 6 封存"));
+    if (
+      ["DoubleDQN", "MaskablePPO"].includes(m) &&
+      $("point").value !== "midpoint"
+    )
+      s.add(
+        option(
+          "",
+          "內建 · " + ($("point").value === "best" ? "驗證最佳" : "30 回合"),
+        ),
+      );
     if ($("point").value !== "midpoint") {
       for (const r of historyRows.filter(
         (r) =>
@@ -111,7 +150,12 @@ function models() {
           r.seed === +$("seed").value &&
           r.state === "完成",
       ))
-        s.add(option(r.id, r.id.slice(0, 14) + " · " + r.episodes + " 回合"));
+        s.add(
+          option(
+            r.id,
+            r.id.slice(0, 14) + " · " + r.episodes + " 回合" + featuresLabel(r),
+          ),
+        );
     }
     if (!s.length) s.add(option("", "尚無模型，請先訓練"));
     if (saved[s.id] && [...s.options].some((o) => o.value === saved[s.id]))
@@ -132,8 +176,8 @@ async function refresh() {
       r.profile,
       r.mode === "train" ? r.seed : r.traffic + " / " + r.seed,
       r.mode === "train"
-        ? r.episodes + " 回合"
-        : r.point + (r.sample ? " · RNG " + r.rng : ""),
+        ? r.episodes + " 回合" + featuresLabel(r)
+        : r.point + featuresLabel(r) + (r.sample ? " · RNG " + r.rng : ""),
       r.state,
       '<button data-id="' + r.id + '">開啟</button>',
     ]),
@@ -159,7 +203,18 @@ $("go").onclick = async () => {
   $("message").textContent = "";
   $("go").disabled = true;
   try {
-    const cfg = { methods: selected(), runs: {}, sample: $("sample").checked };
+    const features = { exclusive: $("exclusive").checked };
+    if (train())
+      Object.assign(features, {
+        extended: $("extended").checked,
+        balanced: $("balanced").checked,
+      });
+    const cfg = {
+      features,
+      methods: selected(),
+      runs: {},
+      sample: $("sample").checked,
+    };
     for (const id of ["mode", "profile", "point"]) cfg[id] = $(id).value;
     for (const id of ["traffic", "rng", "episodes", "seed"])
       cfg[id] = +$(id).value;
@@ -197,20 +252,24 @@ function plot(values) {
   );
   c.stroke();
 }
-function draw() {
-  const s = series[$("view").value];
-  if (!s || !s.frames.length) return;
-  cursor = Math.min(cursor, s.frames.length - 1);
-  const f = s.frames[cursor];
-  $("seek").max = s.frames.length - 1;
-  $("seek").value = cursor;
-  const ctx = $("map").getContext("2d");
+function paint(canvas, s, f) {
+  const ctx = $(canvas).getContext("2d");
   ctx.clearRect(0, 0, 1000, 500);
   const xy = ([x, y]) => [
     500 + (x - s.center[0]) * 6.25,
     250 - (y - s.center[1]) * 6.25,
   ];
-  ctx.strokeStyle = "#263c4c";
+  ctx.strokeStyle = "#102331";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= 1000; x += 50) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 500);
+    ctx.moveTo(0, x);
+    ctx.lineTo(1000, x);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#2c4354";
   ctx.lineWidth = 17;
   for (const road of s.roads) {
     ctx.beginPath();
@@ -245,6 +304,58 @@ function draw() {
     ctx.arc(x, y, 8, 0, 7);
     ctx.fill();
   });
+
+  ctx.fillStyle = "#aac8d9";
+  ctx.font = "bold 22px sans-serif";
+  for (const [a, x, y] of [
+    ["N", 440, 34],
+    ["E", 965, 193],
+    ["S", 485, 477],
+    ["W", 15, 320],
+  ])
+    ctx.fillText(a, x, y);
+  if (f.walk) {
+    ctx.fillStyle = f.walk <= 10 ? "#56e5c2" : "#ffc57f";
+    ctx.fillText("WALK", 468, 257);
+  }
+}
+function draw() {
+  const s = series[$("view").value];
+  if (!s || !s.frames.length) return;
+  cursor = Math.min(cursor, s.frames.length - 1);
+  const f = s.frames[cursor];
+  $("seek").max = s.frames.length - 1;
+  $("seek").value = cursor;
+  paint("map", s, f);
+  const alt = series[$("compare").value],
+    dual = $("split").checked && Boolean(alt) && alt !== s;
+  $("screens").classList.toggle("dual", dual);
+  $("second").hidden = !dual;
+  const label = (f) =>
+    f.time +
+    " s　排隊 " +
+    sum(f.after) +
+    (f.walk ? "　" + (f.walk <= 10 ? "行人通行" : "行人清空") : "");
+  $("caption").textContent = label(f);
+  $("delta").textContent = "";
+  if (dual) {
+    const g = alt.frames[cursor];
+    if (g && g.time === f.time && s.route_sha256 === alt.route_sha256) {
+      paint("map2", alt, g);
+      $("caption2").textContent = label(g);
+      const diff = sum(f.after) - sum(g.after);
+      $("delta").textContent =
+        "同一路線 · " +
+        f.time +
+        " s　左側比右側" +
+        (diff === 0
+          ? "排隊數相同"
+          : (diff > 0 ? "多 " : "少 ") + Math.abs(diff) + " 輛排隊");
+    } else {
+      $("map2").getContext("2d").clearRect(0, 0, 1000, 500);
+      $("caption2").textContent = "等待同秒資料";
+    }
+  }
   const direction = ["東西", "南北"];
   $("metrics").innerHTML = ["模擬秒數", "當前排隊", "本步獎勵"]
     .map(
@@ -271,7 +382,17 @@ function draw() {
     (f.probability
       ? "　P(東西) " + (f.probability[0] * 100).toFixed(1) + "%"
       : "");
-  $("queues").textContent = f.queues.join("　 /　 ");
+  $("queues").innerHTML = f.queues
+    .map(
+      (n, i) =>
+        "<div>" +
+        "北東南西"[i] +
+        "　" +
+        n +
+        bar(n, Math.max(10, ...f.queues)) +
+        "</div>",
+    )
+    .join("");
   $("lineTitle").textContent = "排隊車輛總數　·　每 5 秒取樣";
   plot(s.frames.slice(0, cursor + 1).map((v) => sum(v.after)));
 }
@@ -288,11 +409,16 @@ $("seek").oninput = () => {
   cursor = +$("seek").value;
   draw();
 };
-$("view").onchange = () => {
-  cursor = 0;
+function syncChoice() {
+  if ($("view").value === $("compare").value) {
+    const other = Object.keys(series).find((k) => k !== $("view").value);
+    if (other) $("compare").value = other;
+  }
   draw();
-  play(true);
-};
+}
+$("view").onchange = syncChoice;
+$("compare").onchange = syncChoice;
+$("split").onchange = syncChoice;
 setInterval(() => {
   const s = series[$("view").value];
   if (!s || !playing || cursor >= s.frames.length - 1) return;
@@ -311,6 +437,7 @@ async function watch(id) {
   $("live").hidden = false;
   $("playback").hidden = true;
   $("view").replaceChildren();
+  $("compare").replaceChildren();
   $("summary").innerHTML =
     $("links").innerHTML =
     $("lineTitle").textContent =
@@ -332,6 +459,7 @@ async function watch(id) {
         cfg.point +
         (cfg.sample ? " · RNG " + cfg.rng : "")
       : "");
+  $("job").textContent += featuresLabel(cfg);
   $("go").disabled = true;
   let offset = 0;
   const rewards = [];
@@ -344,6 +472,8 @@ async function watch(id) {
       if (e.roads) {
         series[e.method] = { ...e, frames: [] };
         $("view").add(option(e.method));
+        $("compare").add(option(e.method));
+        syncChoice();
       }
       if (e.time) series[e.method].frames.push(e);
       if (e.result) results.push(e);
@@ -422,6 +552,7 @@ function tally() {
   $("confirm").checked = false;
 }
 $("mp4").onchange = () => {
+  $("tracks").value = "";
   if (!$("mp4").files.length) return;
   stopScan();
   candidates = [];
@@ -501,7 +632,13 @@ function renderCandidates() {
     const [time, a, b] = entry,
       row = document.createElement("div");
     row.className = "row";
-    row.textContent = time + " s　" + a + " → " + b;
+    row.textContent =
+      time +
+      " s　" +
+      a +
+      " → " +
+      b +
+      (entry[3] ? (entry[3] === "car" ? " · YOLO 汽車" : " · YOLO 機車") : "");
     for (const [text, kind] of [
       ["重看", "play"],
       ["汽車", "car"],
@@ -517,7 +654,7 @@ function renderCandidates() {
           return;
         }
         if (kind !== "skip") {
-          entries.push([...entry, kind]);
+          entries.push([time, a, b, kind]);
           tally();
         }
         candidates.splice(candidates.indexOf(entry), 1);
@@ -589,6 +726,7 @@ get("/audit").then((rows) => {
       (b) =>
         (b.onclick = () => {
           const v = groups[+b.dataset.variant][0];
+          $("exclusive").checked = false;
           $("mode").value = "eval";
           $("seed").value = "22";
           $("profile").value = "directional";
@@ -611,3 +749,48 @@ get("/audit").then((rows) => {
         }),
     );
 });
+$("tracks").onchange = async () => {
+  const video = $("mp4").files[0],
+    file = $("tracks").files[0];
+  if (!file) return;
+  try {
+    if (!video || !$("video").duration) throw Error("請先載入原始影片");
+    if (video.size > 512 * 1024 * 1024 || file.size > 5000000)
+      throw Error("覆核上限為 512 MB 影片、5 MB JSON，請先分段");
+    const data = JSON.parse(await file.text());
+    const sha = Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", await video.arrayBuffer()),
+      ),
+      (n) => n.toString(16).padStart(2, "0"),
+    ).join("");
+    if (sha !== data.video_sha256 || video !== $("mp4").files[0])
+      throw Error("影片與追蹤檔不符");
+    if (
+      !Array.isArray(data.proposals) ||
+      !data.proposals.every((row) => {
+        if (!Array.isArray(row) || row.length !== 4) return false;
+        const [t, a, b, k] = row;
+        return (
+          Number.isInteger(t) &&
+          t >= 0 &&
+          t < $("video").duration &&
+          ["N", "E", "S", "W"].includes(a) &&
+          ["N", "E", "S", "W"].includes(b) &&
+          a !== b &&
+          ["car", "motorcycle"].includes(k)
+        );
+      })
+    )
+      throw Error("候選格式錯誤");
+    if (candidates.length && !confirm("以 YOLO 候選取代尚未覆核的清單？"))
+      return;
+    stopScan();
+    candidates = data.proposals;
+    renderCandidates();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    $("tracks").value = "";
+  }
+};

@@ -6,8 +6,8 @@ import statistics
 import zipfile
 
 import torch
+from control_features import StudyEnv
 from nchu_demand import ROOT
-from nchu_env import GateEnv
 from nchu_train import CONFIG, DATA, TrainingTraffic, save_csv, schedule
 from sb3_contrib import MaskablePPO
 from stable_baselines3 import DQN, PPO
@@ -39,11 +39,30 @@ RULES = ("Fixed", "Queue", "MaxPressure")
 
 
 class Traffic(TrainingTraffic):
+    def __init__(self, sequence, options):
+        self.options = options
+        super().__init__(sequence, 0)
+
+    def make_env(self, counts):
+        return StudyEnv(counts, **self.options)
+
     def action_masks(self):
         return self.env.action_masks()
 
 
 def archived(name, seed, folder, point="final"):
+    if name in ("MaskablePPO", "DoubleDQN"):
+        if point not in ("final", "best"):
+            raise ValueError("Only final and best study models are bundled")
+        base = ROOT / "experiments/control/models"
+        key = f"{name}-{seed}" + ("-best" if point == "best" else "")
+        path = base / (key + ".zip")
+        if (
+            hashlib.sha256(path.read_bytes()).hexdigest()
+            != json.loads((base / "hashes.json").read_text())[key]
+        ):
+            raise ValueError("Study model hash mismatch")
+        return path
     prefix = f"results/phase6/policy-{name}-core-{seed}/"
     with zipfile.ZipFile(ROOT / "submission/Source_Code.zip") as archive:
         data = archive.read(prefix + point + ".zip")
@@ -82,11 +101,11 @@ def decide(name, env, obs, model=None, stochastic=False):
     return int(model.predict(obs, deterministic=True)[0]), None
 
 
-def validate(name, model, conf):
+def validate(name, model, conf, options):
     rows = []
     for scenario in conf["scenarios"]:
         for seed in conf["validation_traffic_seeds"]:
-            env = GateEnv(DATA / scenario)
+            env = StudyEnv(DATA / scenario, **options)
             try:
                 obs, _ = env.reset(seed=seed)
                 while True:
@@ -122,7 +141,7 @@ class Selection(BaseCallback):
 
     def check(self, ep):
         self.model.save(self.folder / f"checkpoint_{ep:03}.zip")
-        rows = validate(self.name, self.model, self.config)
+        rows = validate(self.name, self.model, self.config, self.traffic.options)
         self.rows.extend(dict(episode=ep, **r) for r in rows)
         save_csv(self.folder / "validation.csv", self.rows)
         score = (
@@ -139,9 +158,9 @@ class Selection(BaseCallback):
         self.emit(validation=ep, score=score)
 
 
-def train(name, seed, episodes, folder, emit):
+def train(name, seed, episodes, folder, emit, options=None):
     conf = json.loads(CONFIG.read_text())
-    traffic = Traffic(schedule(conf, seed, episodes), 0)
+    traffic = Traffic(schedule(conf, seed, episodes), options or {})
     try:
         model = MODELS[name](
             "MlpPolicy",

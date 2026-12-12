@@ -49,6 +49,10 @@ class Signal:
         self.phase = 0
         self.elapsed = 0
 
+    @property
+    def display(self):
+        return self.states[self.phase]
+
     def advance(self, action, occupied):
         """Choose the display for the upcoming second; elapsed counts prior full seconds."""
         stage = self.phase % 4
@@ -64,6 +68,8 @@ class Signal:
 
 
 class GateEnv(gym.Env):
+    signal_type = Signal
+    extended = balanced = False
     metadata = {"render_modes": []}
 
     def __init__(self, counts, geometry=None):
@@ -87,7 +93,7 @@ class GateEnv(gym.Env):
             network(self.directory, self.geometry)
             net_file = self.directory / "gate.net.xml"
             route_file = self.directory / "gate.rou.xml"
-            self.signal = Signal(ET.parse(net_file))
+            self.signal = self.signal_type(ET.parse(net_file))
             routes(self.bins, self.traffic_seed, route_file, net_file)
             self.route_hash = hashlib.sha256(route_file.read_bytes()).hexdigest()
             label = uuid4().hex
@@ -96,9 +102,14 @@ class GateEnv(gym.Env):
                          "--statistic-output", str(self.directory / "stats.xml"),
                          "--collision.action", "warn", "--no-step-log", "true"], label=label)
             self.conn = traci.getConnection(label)
-            self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.states[0])
+            self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.display)
             for arm in ARMS:
-                self.conn.edge.subscribe(arm + "_in", [tc.LAST_STEP_VEHICLE_NUMBER, tc.LAST_STEP_VEHICLE_HALTING_NUMBER])
+                fields = [tc.LAST_STEP_VEHICLE_NUMBER, tc.LAST_STEP_VEHICLE_HALTING_NUMBER]
+                if self.balanced:
+                    fields.append(tc.LAST_STEP_VEHICLE_ID_LIST)
+                self.conn.edge.subscribe(arm + "_in", fields)
+                if self.extended:
+                    self.conn.edge.subscribe(arm + "_out", [tc.LAST_STEP_VEHICLE_HALTING_NUMBER])
             for crossing in self.signal.crossings:
                 self.conn.edge.subscribe(crossing, [tc.LAST_STEP_PERSON_ID_LIST])
         except BaseException:
@@ -135,7 +146,7 @@ class GateEnv(gym.Env):
         reward = 0
         for _ in range(5):
             if self.signal.advance(action, self.occupied):
-                self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.states[self.signal.phase])
+                self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.display)
             self.conn.simulationStep()
             self.time += 1
             for person in self.conn.simulation.getDepartedPersonIDList():
@@ -147,6 +158,8 @@ class GateEnv(gym.Env):
             self.queues = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_HALTING_NUMBER] for a in ARMS]
             self.vehicles = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_NUMBER] for a in ARMS]
             self.occupied = any(edges[c][tc.LAST_STEP_PERSON_ID_LIST] for c in self.signal.crossings)
+            if self.extended or self.balanced:
+                self.after_second(edges)
             queue = sum(self.queues)
             self.queue_peak = max(queue, self.queue_peak)
             self.queue_sum += queue

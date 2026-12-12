@@ -44,11 +44,13 @@ def schedule(config, seed, episodes):
 
 
 class TrainingTraffic(gym.Env):
+    make_env = GateEnv
+
     def __init__(self, sequence, pedestrian_weight):
         self.sequence = sequence
         self.weight = pedestrian_weight
         self.index = 0
-        self.env = GateEnv(DATA / sequence[0][0])
+        self.env = self.make_env(DATA / sequence[0][0])
         self.action_space = self.env.action_space
         self.observation_space = self.env.observation_space
         self.horizon = self.env.horizon
@@ -59,7 +61,7 @@ class TrainingTraffic(gym.Env):
         self.env.close()
         name, traffic_seed = self.sequence[self.index]
         self.index += 1
-        self.env = GateEnv(DATA / name)
+        self.env = self.make_env(DATA / name)
         if self.env.horizon != self.horizon:
             raise ValueError("Training profiles must have the same episode duration")
         self.reward_total = 0.0

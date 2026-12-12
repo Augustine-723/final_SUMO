@@ -1,0 +1,5 @@
+-r requirements-control.txt
+torchvision==0.20.1
+ultralytics==8.3.200
+opencv-python==4.10.0.84
+lap==0.5.14

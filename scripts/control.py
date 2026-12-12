@@ -50,6 +50,7 @@ def start(data):
         "rng",
         "episodes",
         "seed",
+        "features",
         "geometry",
         "demand",
     }:
@@ -59,6 +60,12 @@ def start(data):
         or type(data["sample"]) is not bool
     ):
         raise ValueError("Invalid checkpoint or sampling mode")
+    features = data.get("features", {})
+    if not isinstance(features, dict) or any(
+        k not in ("extended", "balanced", "exclusive") or type(v) is not bool
+        for k, v in features.items()
+    ):
+        raise ValueError("Invalid feature options")
     methods = data["methods"]
     if not methods or len(methods) > 7 or any(m not in METHODS for m in methods):
         raise ValueError("請選擇控制器")
@@ -95,10 +102,10 @@ def start(data):
                     or data["point"] not in ["final", "best"]
                 ):
                     raise ValueError("訓練紀錄或種子不相符")
-            elif name not in ["DQN", "PPO"] or data["point"] not in [
+            elif data["point"] not in (
                 "final",
-                "midpoint",
-            ]:
+                "midpoint" if name in ("DQN", "PPO") else "best",
+            ):
                 raise ValueError(f"{name} 需先訓練相同種子，或選擇可用的模型版本")
     else:
         raise ValueError("Invalid mode")
@@ -182,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             with (ROOT / "experiments/control/ppo22.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))
         if path == "/archive":
-            with (ROOT / "experiments/phase7/summary.csv").open() as stream:
+            with (ROOT / "experiments/control/summary.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))
         if path in ["/geometry.csv", "/demand.csv"]:
             src = (

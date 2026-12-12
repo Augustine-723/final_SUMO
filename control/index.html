@@ -257,6 +257,75 @@
         font-size: 18px;
       }
     }
+
+    body {
+      background:
+        radial-gradient(ellipse at 78% 0%, #11363e 0%, transparent 45%), #07111a;
+      min-height: 100vh;
+    }
+    header {
+      background: #08121ded;
+    }
+    .panel {
+      box-shadow: 0 14px 32px #0002;
+    }
+    #live {
+      border-top: 3px solid var(--mint);
+    }
+    .dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .screen {
+      border: 1px solid #315065;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #091721;
+    }
+    .screen canvas {
+      display: block;
+    }
+    .screen b {
+      color: #63ebca;
+    }
+    .screen > div {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+    .screen:last-child b {
+      color: #ffc57f;
+    }
+    .screen select {
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+    #delta {
+      font-variant-numeric: tabular-nums;
+      color: #c5dae8;
+      padding: 6px 0;
+    }
+    #split {
+      accent-color: #61e6c2;
+    }
+    #queues {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    #queues .bar {
+      height: 6px;
+      margin-top: 6px;
+    }
+    @media (max-width: 1100px) {
+      .dual {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
   <header>
     <div class="logo">◩ NCHU <b>智慧交通控制中心</b></div>
@@ -268,7 +337,7 @@
     <span class="pill">● 本機模式</span>
   </header>
   <main>
-    <small>TAICHUNG　/　TRAFFIC LAB　　01</small>
+    <small>TAICHUNG　/　TRAFFIC LAB　　02</small>
     <h1 id="title">興大路 × 學府路</h1>
     <section id="lab" class="grid">
       <aside class="panel">
@@ -288,7 +357,16 @@
             <option>33</option>
           </select></label
         >
+        <label
+          ><input type="checkbox" id="exclusive" /> 行人專用時相 · 實驗</label
+        >
         <div id="training" hidden>
+          <label
+            ><input type="checkbox" id="extended" /> 28
+            維觀測（含下游排隊）</label
+          >
+          <label><input type="checkbox" id="balanced" /> 多目標獎勵</label>
+          <small>加入行人與長候車輛停等、實際切換成本。可分開勾選測試。</small>
           <label
             >訓練回合<select id="episodes">
               <option>3</option>
@@ -316,7 +394,7 @@
             >模型版本<select id="point">
               <option value="final">最終模型</option>
               <option value="midpoint">封存中途模型 · 第 15 回合</option>
-              <option value="best">本機驗證最佳模型</option>
+              <option value="best">驗證最佳模型</option>
             </select></label
           >
           <div id="runs"></div>
@@ -355,7 +433,8 @@
           <div id="links"></div>
           <div id="playback">
             <div class="row">
-              <select id="view"></select
+              <label
+                ><input id="split" type="checkbox" checked /> 同步比較</label
               ><button id="pause">暫停</button
               ><select id="speed">
                 <option>1×</option>
@@ -365,8 +444,24 @@
               </select>
             </div>
             <div id="metrics" class="kpis"></div>
-            <canvas width="1000" height="500" id="map"></canvas
-            ><small
+            <div id="screens">
+              <div class="screen">
+                <div>
+                  <select id="view" aria-label="主控制器"></select
+                  ><b id="caption"></b>
+                </div>
+                <canvas width="1000" height="500" id="map"></canvas>
+              </div>
+              <div class="screen" id="second" hidden>
+                <div>
+                  <select id="compare" aria-label="對照控制器"></select
+                  ><b id="caption2"></b>
+                </div>
+                <canvas width="1000" height="500" id="map2"></canvas>
+              </div>
+            </div>
+            <div id="delta"></div>
+            <small
               >北 ↑　藍 汽車　橘 機車　白 行人　｜　中心周圍 160 × 80 m</small
             >
             <input
@@ -377,7 +472,7 @@
               value="0"
             />
             <div class="mono" id="action"></div>
-            <p>各方向決策前排隊 ／ 北、東、南、西</p>
+            <p>主畫面決策前排隊 ／ 北、東、南、西</p>
             <div id="queues"></div>
           </div>
           <p id="lineTitle"></p>
@@ -385,8 +480,14 @@
           <div id="summary"></div>
         </div>
         <div class="panel" id="baseline">
-          <small>PHASE 07　/　ARCHIVE</small>
-          <h2>中興校門 · 歷史基準</h2>
+          <small>BENCHMARK　/　1,500 RUNS</small>
+          <h2>中興校門 · 七種控制器</h2>
+          <select id="sort" aria-label="結果排序">
+            <option value="wait_s">車輛等待</option>
+            <option value="ped_s">行人等待</option>
+            <option value="queue">平均排隊</option>
+            <option value="unfinished_per_run">未完成車輛</option>
+          </select>
           <p id="context"></p>
           <div id="archive"></div>
           <p>
@@ -438,6 +539,12 @@
         <p>
           限固定俯視、北朝上、路口置中的影片。從目前位置播放分析，需經過中心區並離開才列為候選。陰影、遮擋與機車群可能造成誤判。請逐筆確認車種與方向。
         </p>
+        <label
+          >匯入離線 YOLO 追蹤結果（JSON）<input
+            type="file"
+            accept=".json"
+            id="tracks"
+        /></label>
         <button id="scan">開始分析</button> <button id="stop">停止</button>
         <div id="suggestions"></div>
         <p>
