@@ -1,0 +1,4 @@
+profile,method,seed,eligible,changed,traffic_seed,route_sha256,seconds,vehicle_arrivals,pedestrian_arrivals,unfinished_vehicles,unfinished_pedestrians,mean_vehicle_wait_s,mean_vehicle_trip_s,mean_pedestrian_wait_s,mean_total_queue,max_total_queue,episode_reward,collisions,vehicle_teleports,pedestrian_teleports
+balanced,Queue,,193,0,1203,0f2ea572ce3bc06b2cb2fc712ac7dc28b37d903433999be48210aefcb3667574,2700,400,112,0,0,10.56,59.3675,14.008928571428571,1.5988888888888888,11,-4317,0,0,0
+balanced,Trend,,160,5,1203,0f2ea572ce3bc06b2cb2fc712ac7dc28b37d903433999be48210aefcb3667574,2700,400,112,0,0,45.72,101.115,15.285714285714286,6.245185185185186,52,-16862,0,1,0
+balanced,Warm60,,160,5,1203,0f2ea572ce3bc06b2cb2fc712ac7dc28b37d903433999be48210aefcb3667574,2700,400,112,0,0,45.72,101.115,15.285714285714286,6.245185185185186,52,-16862,0,1,0

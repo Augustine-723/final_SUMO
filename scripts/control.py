@@ -206,6 +206,15 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/audit":
             with (ROOT / "experiments/control/ppo22.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))
+        if path == "/diagnosis":
+            result = {}
+            for name in ("cases", "trace"):
+                with (ROOT / f"experiments/residual/diagnosis/{name}.csv").open() as stream:
+                    result[name] = list(csv.DictReader(stream))
+            return self.reply(result)
+        if path == "/holdout":
+            with (ROOT / "experiments/residual/holdout/summary.csv").open() as stream:
+                return self.reply(list(csv.DictReader(stream)))
         if path == "/confirm":
             with (ROOT / "experiments/residual/confirm/summary.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))

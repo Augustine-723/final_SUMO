@@ -1,5 +1,7 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+> **控制中心 05**　[新車流驗證、1105 決策重播與啟動實驗](docs/control-v5.md) · [800 回合](experiments/residual/holdout/episodes.csv) · [150 回合](experiments/residual/warmup/episodes.csv)
+
 > **控制中心 04**　[殘差策略、獨立驗證與最差案例回放](docs/control-v4.md) · [獨立驗證資料](experiments/residual/confirm/episodes.csv)
 
 > **控制中心 03**　[最佳模型與排隊修正診斷](docs/control-v3.md) · [475 回合配對結果](experiments/control/trial/episodes.csv)

@@ -401,11 +401,11 @@
     <span class="pill">● 本機模式</span>
   </header>
   <main>
-    <small>TAICHUNG　/　TRAFFIC LAB　　04</small>
+    <small>TAICHUNG　/　TRAFFIC LAB　　05</small>
     <h1 id="title">興大路 × 學府路</h1>
     <section id="residual" hidden>
       <div class="panel">
-        <small>RESIDUAL Q-LEARNING　/　400 RUNS</small>
+        <small>RESIDUAL Q-LEARNING　/　1,200 RUNS</small>
         <h2>什麼時候值得改變 Queue 的決策？</h2>
         <p>
           排隊差在一輛以內，且兩個動作都可選時，模型才會決定是否改變方向。用新車流比較同一批路線，負值表示等待縮短。
@@ -414,6 +414,7 @@
           <label
             >實驗<select id="resSet">
               <option value="explore">探索 · 四組控制器</option>
+              <option value="holdout">新車流 · 四組控制器（800 次）</option>
               <option value="confirm">獨立驗證 · Queue / Trend</option>
             </select></label
           >
@@ -441,7 +442,8 @@
       <div class="panel">
         <h2 id="resCaption"></h2>
         <div id="resChart"></div>
-        <p id="resNote"></p><div id="worstCases"></div>
+        <p id="resNote"></p>
+        <div id="worstCases"></div>
       </div>
       <div class="panel">
         <h2>決策與完成狀況</h2>
@@ -454,6 +456,26 @@
           Trend 在排隊平手時優先較多移動車輛的一側。ResidualQ
           使用車輛排隊成本。ResidualPed 另計 0.5
           倍行人停等成本。兩者都使用最後一回合的 Q 表。
+        </p>
+      </div>
+      <div class="panel">
+        <small>BALANCED　/　1105</small>
+        <h2>第 40 秒沿用 Queue，車陣會怎麼變？</h2>
+        <label
+          >對照方案
+          <select id="caseChoice"></select
+        ></label>
+        <p id="caseStats"></p>
+        <svg
+          id="caseChart"
+          viewBox="0 0 700 185"
+          style="width: 100%"
+          role="img"
+          aria-label="前十分鐘每五秒的排隊車數"
+        ></svg>
+        <p>
+          橘線為 Trend，綠線為所選方案。虛線標記第 40 秒與 Trend
+          發生車輛傳送的第 421 秒。圖中每 5 秒取樣，統計涵蓋完整 2,700 秒。
         </p>
       </div>
       <div class="panel">

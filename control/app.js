@@ -950,12 +950,17 @@ $("nextChange").onclick = () => {
   }
 };
 let residualRows = [],
-  confirmRows = [];
+  confirmRows = [],
+  holdoutRows = [];
 for (const opt of $("profile").options)
   $("resProfile").add(option(opt.value, opt.text));
 function drawResidual() {
   const rows = (
-    $("resSet").value === "confirm" ? confirmRows : residualRows
+    $("resSet").value === "confirm"
+      ? confirmRows
+      : $("resSet").value === "holdout"
+        ? holdoutRows
+        : residualRows
   ).filter(
     (r) => r.profile === $("resProfile").value && r.seed === $("resSeed").value,
   );
@@ -1077,17 +1082,102 @@ get("/confirm").then((data) => {
   drawResidual();
 });
 $("resSet").onchange = () => {
+  const holdout = $("resSet").value === "holdout";
   const confirmMode = $("resSet").value === "confirm";
   $("resSeed").disabled = confirmMode;
   $("resSeed").value = "all";
-  $("resInfo").textContent = confirmMode
-    ? "獨立驗證以 1101–1120 二十個交通種子配對重抽。"
-    : "探索以 1001–1005 五個交通種子配對重抽。";
+  $("resInfo").textContent = holdout
+    ? "固定六份 Q 表，以 1201–1220 二十個交通種子配對重抽。"
+    : confirmMode
+      ? "獨立驗證以 1101–1120 二十個交通種子配對重抽。"
+      : "探索以 1001–1005 五個交通種子配對重抽。";
   $("resTraffic").replaceChildren();
-  for (let i = 0; i < (confirmMode ? 20 : 5); i++)
-    $("resTraffic").add(option((confirmMode ? 1101 : 1001) + i));
+  for (let i = 0; i < (confirmMode || holdout ? 20 : 5); i++)
+    $("resTraffic").add(
+      option((holdout ? 1201 : confirmMode ? 1101 : 1001) + i),
+    );
   $("resLoad").textContent = confirmMode
     ? "載入兩組控制器 →"
     : "載入四組控制器 →";
   drawResidual();
 };
+get("/holdout").then((data) => {
+  holdoutRows = data;
+  drawResidual();
+});
+get("/diagnosis").then(({ cases, trace }) => {
+  const selector = $("caseChoice");
+  const labels = {
+    Queue: "全程 Queue",
+    skip10: "第 10 秒沿用 Queue",
+    skip40: "第 40 秒沿用 Queue",
+    skip180: "第 180 秒沿用 Queue",
+    only10: "只在第 10 秒允許 Trend",
+    only40: "只在第 40 秒允許 Trend",
+    only180: "只在第 180 秒允許 Trend",
+    first_two: "只在第 10、40 秒允許 Trend",
+    delay60: "前 60 秒沿用 Queue",
+  };
+  for (const [id, label] of Object.entries(labels))
+    selector.add(option(id, label));
+  selector.value = "skip40";
+  selector.onchange = () => {
+    const row = (id) => cases.find((r) => r.case === id);
+    const stats = (id) =>
+      Number(row(id).mean_vehicle_wait_s).toLocaleString("zh-TW", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }) +
+      " 秒 · 最大排隊 " +
+      row(id).max_total_queue +
+      " 輛 · 傳送 " +
+      row(id).vehicle_teleports +
+      " 次";
+    $("caseStats").textContent =
+      "平均車輛等待｜Trend " +
+      stats("Trend") +
+      " ｜所選方案 " +
+      stats(selector.value);
+    const x = (t) => 40 + t * 1.05,
+      y = (q) => 150 - q * 2.3;
+    const line = (id, color) =>
+      '<polyline fill="none" stroke="' +
+      color +
+      '" stroke-width="2" points="' +
+      trace
+        .filter((r) => r.case === id)
+        .map((r) => x(r.t) + "," + y(r.queues))
+        .join(" ") +
+      '"/>';
+    $("caseChart").innerHTML =
+      '<g fill="currentColor" font-size="12">' +
+      [0, 20, 40, 60]
+        .map(
+          (q) =>
+            '<text x="10" y="' +
+            (y(q) + 4) +
+            '">' +
+            q +
+            '</text><path stroke="currentColor" opacity=".2" d="M40 ' +
+            y(q) +
+            'h630"/>',
+        )
+        .join("") +
+      [0, 40, 200, 421, 600]
+        .map(
+          (t) =>
+            '<text text-anchor="middle" x="' +
+            x(t) +
+            '" y="173">' +
+            t +
+            's</text><path stroke="currentColor" opacity=".45" stroke-dasharray="3 5" d="M' +
+            x(t) +
+            ' 12v138"/>',
+        )
+        .join("") +
+      "</g>" +
+      line("Trend", "#efb972") +
+      line(selector.value, "#5ce4c1");
+  };
+  selector.onchange();
+});

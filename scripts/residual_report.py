@@ -20,7 +20,7 @@ def audit(rows, methods=METHODS, traffic=SEEDS):
     expected = {
         (m, s)
         for m in methods
-        for s in ([""] if m in METHODS[:2] else list(map(str, CONF["models"])))
+        for s in ([""] if m not in METHODS[2:] else list(map(str, CONF["models"])))
     }
     for r in rows:
         p = r["profile"]
@@ -48,19 +48,24 @@ def audit(rows, methods=METHODS, traffic=SEEDS):
     return groups
 
 
-def summarize(rows, confirm=False):
+def summarize(rows, confirm=False, holdout=False, warmup=False):
     methods = METHODS[:2] if confirm else METHODS
-    traffic = range(1101, 1121) if confirm else SEEDS
+    traffic = range(1201, 1221) if holdout else range(1101, 1121) if confirm else SEEDS
+    if warmup:
+        methods = (*METHODS[:2], "Warm60")
+        traffic = range(1301, 1311)
     groups = audit(rows, methods, traffic)
     indices = (
-        np.random.default_rng(42).integers(0, 20, (10000, 20))
-        if confirm
+        np.random.default_rng(42).integers(0, len(traffic), (10000, len(traffic)))
+        if confirm or holdout or warmup
         else np.indices((5,) * 5).reshape(5, -1).T
     )
     output = []
     for p in ["all", *CONF["profiles"]]:
         profiles = list(CONF["profiles"]) if p == "all" else [p]
-        for seed in ["all"] if confirm else ["all", *map(str, CONF["models"])]:
+        for seed in (
+            ["all"] if confirm or warmup else ["all", *map(str, CONF["models"])]
+        ):
             values = {}
             for method in methods:
                 blocks = [
@@ -93,6 +98,18 @@ def summarize(rows, confirm=False):
                     result[label + "_low"], result[label + "_high"] = np.quantile(
                         d[indices].mean(axis=1), [0.025, 0.975]
                     )
+                    if warmup:
+                        diff = arr - values.get(("Trend", label), arr)
+                        result[label + "_vs_trend"] = (
+                            diff.mean() if method == "Warm60" else ""
+                        )
+                        lo, hi = np.quantile(diff[indices].mean(axis=1), [0.025, 0.975])
+                        result[label + "_vs_trend_low"] = (
+                            lo if method == "Warm60" else ""
+                        )
+                        result[label + "_vs_trend_high"] = (
+                            hi if method == "Warm60" else ""
+                        )
                     worst = max(
                         cases,
                         key=lambda r: (
@@ -138,10 +155,13 @@ def summarize(rows, confirm=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--confirm", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--warmup", action="store_true")
+    modes.add_argument("--holdout", action="store_true")
+    modes.add_argument("--confirm", action="store_true")
     args = parser.parse_args()
     with (args.directory / "episodes.csv").open() as f:
-        output = summarize(csv.DictReader(f), args.confirm)
+        output = summarize(csv.DictReader(f), args.confirm, args.holdout, args.warmup)
     with (args.directory / "summary.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=output[0], lineterminator="\n")
         writer.writeheader()
