@@ -393,6 +393,7 @@
     <div class="logo">◩ NCHU <b>智慧交通控制中心</b></div>
     <nav>
       <button data-page="lab" class="on">模擬與訓練</button
+      ><button data-page="residual">殘差實驗</button
       ><button data-page="study">模型診斷</button
       ><button data-page="film">影片計數</button
       ><button data-page="history">實驗紀錄</button>
@@ -400,8 +401,83 @@
     <span class="pill">● 本機模式</span>
   </header>
   <main>
-    <small>TAICHUNG　/　TRAFFIC LAB　　03</small>
+    <small>TAICHUNG　/　TRAFFIC LAB　　04</small>
     <h1 id="title">興大路 × 學府路</h1>
+    <section id="residual" hidden>
+      <div class="panel">
+        <small>RESIDUAL Q-LEARNING　/　400 RUNS</small>
+        <h2>什麼時候值得改變 Queue 的決策？</h2>
+        <p>
+          排隊差在一輛以內，且兩個動作都可選時，模型才會決定是否改變方向。用新車流比較同一批路線，負值表示等待縮短。
+        </p>
+        <div class="row">
+          <label
+            >實驗<select id="resSet">
+              <option value="explore">探索 · 四組控制器</option>
+              <option value="confirm">獨立驗證 · Queue / Trend</option>
+            </select></label
+          >
+          <label
+            >情境<select id="resProfile">
+              <option value="all">全部五種</option>
+            </select></label
+          >
+          <label
+            >模型種子<select id="resSeed">
+              <option value="all">全部三組</option>
+              <option>11</option>
+              <option>22</option>
+              <option>33</option>
+            </select></label
+          >
+          <label
+            >比較指標<select id="resMetric">
+              <option value="wait">車輛等待</option>
+              <option value="ped">行人等待</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div class="panel">
+        <h2 id="resCaption"></h2>
+        <div id="resChart"></div>
+        <p id="resNote"></p><div id="worstCases"></div>
+      </div>
+      <div class="panel">
+        <h2>決策與完成狀況</h2>
+        <div id="resTable"></div>
+        <p>
+          <span id="resInfo">探索以 1001–1005 五個交通種子配對重抽。</span
+          >等待只計完成者，修正率以全部決策為分母。未完成車輛與傳送為合計。
+        </p>
+        <p>
+          Trend 在排隊平手時優先較多移動車輛的一側。ResidualQ
+          使用車輛排隊成本。ResidualPed 另計 0.5
+          倍行人停等成本。兩者都使用最後一回合的 Q 表。
+        </p>
+      </div>
+      <div class="panel">
+        <h2>重播決策</h2>
+        <div class="row">
+          <label
+            >交通種子<select id="resTraffic">
+              <option>1001</option>
+              <option>1002</option>
+              <option>1003</option>
+              <option>1004</option>
+              <option>1005</option>
+            </select></label
+          >
+          <button id="resLoad" class="primary" style="width: auto">
+            載入四組控制器 →
+          </button>
+        </div>
+        <p>
+          全部情境或種子預設帶入東向高流量、模型種子
+          11。執行後可跳到模型改變請求的時間點。
+        </p>
+      </div>
+    </section>
     <section id="study" hidden>
       <div class="panel">
         <small>PAIRED EVALUATION　/　475 RUNS</small>
@@ -609,6 +685,7 @@
               value="0"
             />
             <div class="mono" id="action"></div>
+            <button hidden id="nextChange">下一次修正 →</button>
             <p>主畫面決策前排隊 ／ 北、東、南、西</p>
             <div id="queues"></div>
           </div>

@@ -12,6 +12,7 @@ const names = [
   "DoubleDQN",
   "MaskablePPO",
 ];
+const extra = ["Trend", "ResidualQ", "ResidualPed"];
 const selected = () =>
   [...document.querySelectorAll("#methods input:checked")].map((i) => i.value);
 const train = () => $("mode").value === "train";
@@ -100,8 +101,7 @@ function featuresLabel(cfg) {
 function controls() {
   $("evaluation").hidden = train();
   $("training").hidden = !train();
-  $("methods").innerHTML = names
-    .slice(train() ? 3 : 0)
+  $("methods").innerHTML = (train() ? names.slice(3) : names.concat(extra))
     .map(
       (m) =>
         '<label><input type="' +
@@ -142,8 +142,10 @@ function models() {
       "依序評估內建最終模型、驗證最佳模型及最佳模型＋排隊修正。";
     return;
   }
-  for (const item of $("methods").querySelectorAll("input"))
-    item.disabled = false;
+  for (const item of $("methods").querySelectorAll("input")) {
+    item.disabled = extra.includes(item.value) && $("point").value !== "final";
+    if (item.disabled) item.checked = false;
+  }
   if (train()) return;
   for (const m of selected().filter((m) => names.indexOf(m) >= 3)) {
     const label = document.createElement("label"),
@@ -405,6 +407,12 @@ function draw() {
     (f.probability
       ? "　P(東西) " + (f.probability[0] * 100).toFixed(1) + "%"
       : "");
+  const changes = s.frames.filter(
+    (x) => x.requested != null && x.action !== x.requested,
+  );
+  $("nextChange").hidden = !changes.length;
+  $("nextChange").textContent = "下一次修正 →　共 " + changes.length + " 次";
+  if (f.residual_state) $("action").textContent += "　狀態 " + f.residual_state;
   $("queues").innerHTML = f.queues
     .map(
       (n, i) =>
@@ -927,4 +935,159 @@ $("studyApply").onclick = () => {
   references();
   page("lab");
   $("go").focus();
+};
+
+$("nextChange").onclick = () => {
+  const s = series[$("view").value];
+  if (!s) return;
+  const differs = (f) => f.requested != null && f.action !== f.requested;
+  let next = s.frames.findIndex((f, i) => i > cursor && differs(f));
+  if (next < 0) next = s.frames.findIndex(differs);
+  if (next >= 0) {
+    play(false);
+    cursor = next;
+    draw();
+  }
+};
+let residualRows = [],
+  confirmRows = [];
+for (const opt of $("profile").options)
+  $("resProfile").add(option(opt.value, opt.text));
+function drawResidual() {
+  const rows = (
+    $("resSet").value === "confirm" ? confirmRows : residualRows
+  ).filter(
+    (r) => r.profile === $("resProfile").value && r.seed === $("resSeed").value,
+  );
+  if (!rows.length) return;
+  const key = $("resMetric").value;
+  $("resCaption").textContent =
+    $("resMetric").selectedOptions[0].text + "（秒）";
+  const max = Math.max(...rows.map((r) => +r[key]));
+  const colors = ["#93afc4", "#efb972", "#74b9ff", "#5ce4c1"];
+  $("resChart").innerHTML = rows
+    .map(
+      (r, i) =>
+        '<div class="race"><span>' +
+        r.method +
+        '</span><div class="bar"><div style="background:' +
+        colors[i] +
+        ";width:" +
+        (100 * r[key]) / max +
+        '%"></div></div><b>' +
+        num(r[key]) +
+        " s</b></div>",
+    )
+    .join("");
+  $("resNote").textContent =
+    "相較 Queue，各模型等待較短的回合數　" +
+    rows
+      .slice(1)
+      .map((r) => r.method + " " + r[key + "_wins"] + "/" + r.runs)
+      .join("　");
+  $("worstCases").replaceChildren();
+  for (const r of rows.slice(1)) {
+    const button = document.createElement("button");
+    const profile = r[key + "_worst_profile"],
+      traffic = r[key + "_worst_traffic_seed"],
+      seed = r[key + "_worst_seed"];
+    const label = [...$("resProfile").options].find(
+      (o) => o.value === profile,
+    ).text;
+    button.textContent =
+      r.method +
+      " 最大差值 " +
+      num(r[key + "_worst"]) +
+      " s · " +
+      label +
+      " / " +
+      traffic +
+      " →";
+    button.style.margin = "3px";
+    button.onclick = () => {
+      $("resProfile").value = profile;
+      $("resTraffic").value = traffic;
+      $("resSeed").value = seed || "all";
+      drawResidual();
+      $("resLoad").click();
+      for (const input of $("methods").querySelectorAll("input"))
+        input.checked = ["Queue", r.method].includes(input.value);
+      models();
+    };
+    $("worstCases").append(button);
+  }
+  $("resTable").innerHTML = table(
+    [
+      "控制器",
+      "車輛 s",
+      "行人 s",
+      "所選指標差值 s [95%]",
+      "修正率",
+      "未完成",
+      "傳送",
+      "碰撞",
+    ],
+    rows.map((r, i) => [
+      r.method,
+      num(r.wait),
+      num(r.ped),
+      i === 0
+        ? "基準"
+        : num(r[key + "_delta"]) +
+          " [" +
+          num(r[key + "_low"]) +
+          ", " +
+          num(r[key + "_high"]) +
+          "]",
+      num(r.change_pct) + "%",
+      r.unfinished_vehicles,
+      r.vehicle_teleports,
+      r.collisions,
+    ]),
+  );
+}
+for (const k of ["resMetric", "resProfile", "resSeed"])
+  $(k).onchange = drawResidual;
+get("/residual").then((data) => {
+  residualRows = data;
+  drawResidual();
+});
+$("resLoad").onclick = () => {
+  $("mode").value = "eval";
+  $("point").value = "final";
+  $("traffic").value = $("resTraffic").value;
+  $("profile").value =
+    $("resProfile").value === "all" ? "directional" : $("resProfile").value;
+  $("seed").value = $("resSeed").value === "all" ? "11" : $("resSeed").value;
+  $("exclusive").checked = $("sample").checked = false;
+  $("sample").onchange();
+  $("clear").click();
+  controls();
+  for (const input of $("methods").querySelectorAll("input"))
+    input.checked = (
+      $("resSet").value === "confirm" ? ["Queue", "Trend"] : ["Queue", ...extra]
+    ).includes(input.value);
+  models();
+  references();
+  page("lab");
+  $("go").focus();
+};
+get("/confirm").then((data) => {
+  confirmRows = data;
+  drawResidual();
+});
+$("resSet").onchange = () => {
+  const confirmMode = $("resSet").value === "confirm";
+  $("resSeed").disabled = confirmMode;
+  $("resSeed").value = "all";
+  $("resInfo").textContent = confirmMode
+    ? "獨立驗證以 1101–1120 二十個交通種子配對重抽。"
+    : "探索以 1001–1005 五個交通種子配對重抽。";
+  $("resTraffic").replaceChildren();
+  for (let i = 0; i < (confirmMode ? 20 : 5); i++)
+    $("resTraffic").add(option((confirmMode ? 1101 : 1001) + i));
+  $("resLoad").textContent = confirmMode
+    ? "載入兩組控制器 →"
+    : "載入四組控制器 →";
+  drawResidual();
 };

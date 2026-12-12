@@ -1,5 +1,7 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+> **控制中心 04**　[殘差策略、獨立驗證與最差案例回放](docs/control-v4.md) · [獨立驗證資料](experiments/residual/confirm/episodes.csv)
+
 > **控制中心 03**　[最佳模型與排隊修正診斷](docs/control-v3.md) · [475 回合配對結果](experiments/control/trial/episodes.csv)
 
 > **控制中心 02**　[雙畫面操作、七種控制器與離線 YOLO](docs/control-v2.md) · [配對評估](experiments/control/summary.csv)

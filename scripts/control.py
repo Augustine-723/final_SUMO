@@ -14,7 +14,8 @@ from nchu_demand import ROOT, load_counts
 
 HOME = ROOT / "results/control"
 LEARN = ["DQN", "PPO", "DoubleDQN", "MaskablePPO"]
-METHODS = ["Queue", "Fixed", "MaxPressure", *LEARN]
+EXTRAS = ("Trend", "ResidualQ", "ResidualPed")
+METHODS = ["Queue", "Fixed", "MaxPressure", *LEARN, *EXTRAS]
 PROFILES = json.loads((ROOT / "configs/phase7.json").read_text())["profiles"]
 FILES = [
     "config.json",
@@ -67,7 +68,11 @@ def start(data):
     ):
         raise ValueError("Invalid feature options")
     methods = data["methods"]
-    if not methods or len(methods) > 7 or any(m not in METHODS for m in methods):
+    if (
+        not methods
+        or len(set(methods)) != len(methods)
+        or any(m not in METHODS for m in methods)
+    ):
         raise ValueError("請選擇控制器")
     if data["seed"] not in [11, 22, 33] or data["profile"] not in PROFILES:
         raise ValueError("Invalid seed/profile")
@@ -85,6 +90,8 @@ def start(data):
             raise ValueError("請選一個學習模型")
         data.update(runs={}, profile="Phase6", point="train", sample=False)
     elif data["mode"] == "eval":
+        if data["point"] != "final" and set(EXTRAS).intersection(methods):
+            raise ValueError("殘差控制與趨勢對照請選最終模型")
         if data["point"] == "study" and (
             data["runs"]
             or data["sample"]
@@ -198,6 +205,12 @@ class Handler(BaseHTTPRequestHandler):
             )
         if path == "/audit":
             with (ROOT / "experiments/control/ppo22.csv").open() as stream:
+                return self.reply(list(csv.DictReader(stream)))
+        if path == "/confirm":
+            with (ROOT / "experiments/residual/confirm/summary.csv").open() as stream:
+                return self.reply(list(csv.DictReader(stream)))
+        if path == "/residual":
+            with (ROOT / "experiments/residual/summary.csv").open() as stream:
                 return self.reply(list(csv.DictReader(stream)))
         if path == "/study":
             with (ROOT / "experiments/control/trial/summary.csv").open() as stream:

@@ -9,6 +9,7 @@ from control_features import StudyEnv
 from control_models import MODELS, RULES, archived, decide, train
 from control_trial import protect
 from nchu_test_policies import profile_file
+from residual import BASE, WEIGHTS, dispatch
 
 
 def variants(config):
@@ -43,6 +44,10 @@ def replay(path, config, emit):
             else:
                 checkpoint = archived(name, config["seed"], path, point)
             model = MODELS[name].load(checkpoint, device="cpu")
+        elif name in WEIGHTS:
+            model = json.loads((BASE / f"{name}-{config['seed']}.json").read_text())
+        elif name == "Trend":
+            model = {}
         elif name not in RULES:
             raise ValueError(name)
         torch.manual_seed(config["rng"])
@@ -72,9 +77,15 @@ def replay(path, config, emit):
             ]
             emit(method=label, center=center, roads=roads, horizon=env.horizon, **meta)
             while True:
-                action, prob = decide(name, env, obs, model, config["sample"])
                 mask = env.action_masks().tolist()
-                requested = action
+                state = None
+                if name in WEIGHTS or name == "Trend":
+                    requested, action, state = dispatch(env, name, model)
+                    prob = None
+                    interventions += int(action != requested)
+                else:
+                    action, prob = decide(name, env, obs, model, config["sample"])
+                    requested = action
                 if variant == "guard":
                     action = protect(action, env.queues, mask)
                     interventions += int(action != requested)
@@ -98,6 +109,7 @@ def replay(path, config, emit):
                     after=env.queues,
                     action=action,
                     requested=requested,
+                    residual_state=state,
                     probability=prob,
                     mask=mask,
                     reward=reward,
