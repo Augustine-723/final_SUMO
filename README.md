@@ -1,5 +1,9 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+Windows / Conda `sumo_rl` 的中興大學路網、機車停車場及 GUI 啟動方式見 [路網更新與驗證](docs/nchu_simulation.md)。東西向每方向一條汽車車道加機車路肩，南北向每方向兩條；請由 Python GUI 入口啟用停車場跟燈與行人清空控制。
+
+目前進度與下次接續事項：[2026-12-13 路網檢查節點及 RL 比較規劃](docs/progress/2026-12-13.md)，標籤 `checkpoint/nchu-layout-2026-12-13`。
+
 強化學習期末專題。正式研究路口為臺中市南區興大路 × 學府路（國立中興大學校門口）。目標是在此路口，比較 Fixed-Time、DQN 與 PPO 面對時變實測車流的表現。第一階段用合成十字路口驗證環境。每個進口一條直行車道，採固定時制；真實地圖、行人與模型訓練排在後續階段。
 
 ## 安裝

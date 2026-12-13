@@ -1,7 +1,6 @@
 """Launch the NCHU fixed-time demo with an orthophoto and detailed vehicle bodies."""
 import argparse
 import math
-import subprocess
 import sys
 from pathlib import Path
 from urllib.request import urlopen
@@ -17,9 +16,9 @@ PHOTO = ("https://wms.nlsc.gov.tw/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap"
          "&WIDTH=768&HEIGHT=600&FORMAT=image/jpeg")
 PALETTE = ("226,229,223", "56,82,112", "186,67,47", "80,84,91", "165,175,182", "240,222,177")
 
-def prepare(out, counts, seed):
+def prepare(out, counts, seed, layout=None):
     out.mkdir(parents=True, exist_ok=True)
-    network(out)
+    network(out, layout)
     net = out / "gate.net.xml"
     route_file = out / "gate.rou.xml"
     bins = load_counts(counts)
@@ -67,7 +66,10 @@ def prepare(out, counts, seed):
     gui = ET.SubElement(cfg, "gui_only")
     ET.SubElement(gui, "gui-settings-file", value="view.xml")
     ET.SubElement(gui, "delay", value="100")
-    ET.SubElement(ET.SubElement(cfg,"time"),"end",value=str(900*(len(bins)+1)))
+    time = ET.SubElement(cfg, "time")
+    ET.SubElement(time, "end", value=str(900*(len(bins)+1)))
+    ET.SubElement(time, "step-length", value="0.2")
+    ET.SubElement(ET.SubElement(cfg, "processing"), "collision.check-junctions", value="true")
     ET.SubElement(ET.SubElement(cfg,"random_number"),"seed",value=str(seed))
     write_xml(cfg, out / "gate.sumocfg")
     print("Basemap: NLSC PHOTO2 (when available). Road geometry: OpenStreetMap contributors.", flush=True)
@@ -79,7 +81,9 @@ if __name__ == "__main__":
     parser.add_argument("--counts", type=Path, default=ROOT/"data/nchu/morning_synthetic.csv")
     parser.add_argument("--seed",type=int,default=42)
     parser.add_argument("--prepare-only",action="store_true")
+    parser.add_argument("--layout",type=Path)
     args = parser.parse_args()
-    config = prepare(args.out, args.counts, args.seed)
+    config = prepare(args.out, args.counts, args.seed, args.layout)
     if not args.prepare_only:
-        subprocess.run(["sumo-gui","-c",str(config),"--start"],check=True)
+        from nchu_parking import run
+        run(["sumo-gui", "-c", "gate.sumocfg", "--start", "--quit-on-end"], args.out)
