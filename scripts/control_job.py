@@ -10,6 +10,7 @@ from control_models import MODELS, RULES, archived, decide, train
 from control_trial import protect
 from nchu_test_policies import profile_file
 from residual import BASE, WEIGHTS, dispatch
+from trend_policy import ClearanceEnv, choose, load_controller
 
 
 def variants(config):
@@ -34,7 +35,10 @@ def replay(path, config, emit):
     for name, variant, label in variants(config):
         interventions = 0
         model = None
-        if name in MODELS:
+        clearance = variant == "clearance"
+        if clearance:
+            model = load_controller(name, config["seed"])
+        elif name in MODELS:
             run = config["runs"].get(name)
             point = "best" if variant == "guard" else variant
             if run:
@@ -56,12 +60,16 @@ def replay(path, config, emit):
             options = json.loads(
                 (path.parent / config["runs"][name] / "config.json").read_text()
             ).get("features", {})
-        env = StudyEnv(
-            counts,
-            geometry if geometry.exists() else None,
-            extended=options.get("extended", False),
-            balanced=options.get("balanced", False),
-            exclusive=config.get("features", {}).get("exclusive", False),
+        env = (
+            ClearanceEnv(counts)
+            if clearance
+            else StudyEnv(
+                counts,
+                geometry if geometry.exists() else None,
+                extended=options.get("extended", False),
+                balanced=options.get("balanced", False),
+                exclusive=config.get("features", {}).get("exclusive", False),
+            )
         )
         try:
             obs, meta = env.reset(seed=config["traffic"])
@@ -79,7 +87,12 @@ def replay(path, config, emit):
             while True:
                 mask = env.action_masks().tolist()
                 state = None
-                if name in WEIGHTS or name == "Trend":
+                if clearance:
+                    requested, action, eligible = choose(name, env, obs, model)
+                    prob = None
+                    state = "eligible" if eligible else None
+                    interventions += int(action != requested)
+                elif name in WEIGHTS or name == "Trend":
                     requested, action, state = dispatch(env, name, model)
                     prob = None
                     interventions += int(action != requested)
@@ -116,6 +129,8 @@ def replay(path, config, emit):
                     points=points,
                 )
                 if term or trunc:
+                    if clearance:
+                        info["extra"] = env.signal.extra
                     emit(method=label, interventions=interventions, result=info)
                     break
         finally:

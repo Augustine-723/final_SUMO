@@ -1,0 +1,70 @@
+{
+  "variant": "original",
+  "seed": 22,
+  "steps": 6480,
+  "episodes": 12,
+  "updates": 1485,
+  "schedule": [
+    [
+      "morning_synthetic.csv",
+      1220000
+    ],
+    [
+      "evening_synthetic.csv",
+      1220001
+    ],
+    [
+      "offpeak_synthetic.csv",
+      1220002
+    ],
+    [
+      "offpeak_synthetic.csv",
+      1220003
+    ],
+    [
+      "evening_synthetic.csv",
+      1220004
+    ],
+    [
+      "morning_synthetic.csv",
+      1220005
+    ],
+    [
+      "evening_synthetic.csv",
+      1220006
+    ],
+    [
+      "morning_synthetic.csv",
+      1220007
+    ],
+    [
+      "offpeak_synthetic.csv",
+      1220008
+    ],
+    [
+      "evening_synthetic.csv",
+      1220009
+    ],
+    [
+      "morning_synthetic.csv",
+      1220010
+    ],
+    [
+      "offpeak_synthetic.csv",
+      1220011
+    ]
+  ],
+  "hyperparameters": {
+    "learning_rate": 0.0005,
+    "gamma": 0.98,
+    "buffer_size": 20000,
+    "learning_starts": 540,
+    "batch_size": 64,
+    "train_freq": 4,
+    "gradient_steps": 1,
+    "target_update_interval": 540,
+    "exploration_fraction": 0.55,
+    "exploration_final_eps": 0.05
+  },
+  "sha256": "02ca1056e0b3a9ad63243c214aa17972dfbb192658eebc8f247bf055c7e444af"
+}

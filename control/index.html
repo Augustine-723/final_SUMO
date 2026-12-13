@@ -401,7 +401,7 @@
     <span class="pill">● 本機模式</span>
   </header>
   <main>
-    <small>TAICHUNG　/　TRAFFIC LAB　　05</small>
+    <small>TAICHUNG　/　TRAFFIC LAB　　14R</small>
     <h1 id="title">興大路 × 學府路</h1>
     <section id="residual" hidden>
       <div class="panel">
@@ -617,17 +617,20 @@
               <option value="directional">東向高流量</option>
               <option value="offpeak">離峰</option>
               <option value="balanced">均衡車流</option>
-              <option value="reversal">車流反轉</option>
+              <option selected value="reversal">車流反轉</option>
               <option value="ped_peak">行人尖峰</option>
             </select></label
           >
           <label
-            >交通種子<input type="number" id="traffic" value="701"
+            >交通種子<input type="number" id="traffic" value="1901"
           /></label>
           <label
             >模型版本<select id="point">
               <option value="study">同路線比較 · 最終 / 最佳 / 排隊修正</option>
-              <option selected value="final">最終模型</option>
+              <option value="final">最終模型</option>
+              <option selected value="clearance">
+                V14 · 路口清空與殘差控制
+              </option>
               <option value="midpoint">封存中途模型 · 第 15 回合</option>
               <option value="best">驗證最佳模型</option>
             </select></label

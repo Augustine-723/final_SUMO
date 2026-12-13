@@ -4,3 +4,5 @@ results/
 sumo/demo/junction.net.xml
 *.zip
 *.pt
+
+/experiments/trend_rl/logs/

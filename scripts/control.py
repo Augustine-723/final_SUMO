@@ -15,7 +15,8 @@ from nchu_demand import ROOT, load_counts
 HOME = ROOT / "results/control"
 LEARN = ["DQN", "PPO", "DoubleDQN", "MaskablePPO"]
 EXTRAS = ("Trend", "ResidualQ", "ResidualPed")
-METHODS = ["Queue", "Fixed", "MaxPressure", *LEARN, *EXTRAS]
+CLEARANCE = ("Queue", "Trend", "TieSwitch", "Arrival", "TieDQN", "Residual300")
+METHODS = ["Queue", "Fixed", "MaxPressure", *LEARN, *EXTRAS, *CLEARANCE[2:]]
 PROFILES = json.loads((ROOT / "configs/phase7.json").read_text())["profiles"]
 FILES = [
     "config.json",
@@ -57,7 +58,7 @@ def start(data):
     }:
         raise ValueError("Unknown configuration field")
     if (
-        data["point"] not in ("best", "midpoint", "final", "study")
+        data["point"] not in ("best", "midpoint", "final", "study", "clearance")
         or type(data["sample"]) is not bool
     ):
         raise ValueError("Invalid checkpoint or sampling mode")
@@ -90,7 +91,20 @@ def start(data):
             raise ValueError("請選一個學習模型")
         data.update(runs={}, profile="Phase6", point="train", sample=False)
     elif data["mode"] == "eval":
-        if data["point"] != "final" and set(EXTRAS).intersection(methods):
+        if data["point"] == "clearance":
+            if (
+                not set(methods).issubset(CLEARANCE)
+                or data["runs"]
+                or data["sample"]
+                or features.get("exclusive")
+                or data.get("geometry")
+            ):
+                raise ValueError("清空實驗請使用內建路網、一般行人時相及指定控制器")
+            if "TieDQN" in methods and data["seed"] not in (11, 22):
+                raise ValueError("TieDQN 請選訓練種子 11 或 22")
+        elif set(CLEARANCE[2:]).intersection(methods):
+            raise ValueError("請選擇路口清空實驗")
+        elif data["point"] != "final" and set(EXTRAS).intersection(methods):
             raise ValueError("殘差控制與趨勢對照請選最終模型")
         if data["point"] == "study" and (
             data["runs"]
@@ -209,7 +223,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/diagnosis":
             result = {}
             for name in ("cases", "trace"):
-                with (ROOT / f"experiments/residual/diagnosis/{name}.csv").open() as stream:
+                with (
+                    ROOT / f"experiments/residual/diagnosis/{name}.csv"
+                ).open() as stream:
                     result[name] = list(csv.DictReader(stream))
             return self.reply(result)
         if path == "/holdout":

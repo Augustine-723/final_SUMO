@@ -12,6 +12,14 @@ const names = [
   "DoubleDQN",
   "MaskablePPO",
 ];
+const clearanceMethods = [
+  "Queue",
+  "Trend",
+  "TieSwitch",
+  "Arrival",
+  "TieDQN",
+  "Residual300",
+];
 const extra = ["Trend", "ResidualQ", "ResidualPed"];
 const selected = () =>
   [...document.querySelectorAll("#methods input:checked")].map((i) => i.value);
@@ -101,7 +109,10 @@ function featuresLabel(cfg) {
 function controls() {
   $("evaluation").hidden = train();
   $("training").hidden = !train();
-  $("methods").innerHTML = (train() ? names.slice(3) : names.concat(extra))
+  $("runs").dataset.active = "";
+  $("methods").innerHTML = (
+    train() ? names.slice(3) : names.concat(extra, clearanceMethods.slice(2))
+  )
     .map(
       (m) =>
         '<label><input type="' +
@@ -124,6 +135,36 @@ function models() {
     [...$("runs").querySelectorAll("select")].map((s) => [s.id, s.value]),
   );
   $("runs").replaceChildren();
+  const clearance = !train() && $("point").value === "clearance";
+  $("exclusive").disabled = clearance;
+  $("geometry").disabled = clearance;
+  if (clearance) {
+    $("exclusive").checked = $("sample").checked = false;
+    $("geometry").value = "";
+    $("sample").disabled = $("random").hidden = true;
+    const inputs = [...$("methods").querySelectorAll("input")];
+    for (const item of inputs) {
+      item.disabled =
+        !clearanceMethods.includes(item.value) ||
+        (item.value === "TieDQN" && $("seed").value === "33");
+      item.parentElement.hidden = !clearanceMethods.includes(item.value);
+      if (item.disabled) item.checked = false;
+    }
+    if ($("runs").dataset.active !== "clearance") {
+      for (const item of inputs)
+        item.checked = ["Queue", "Trend", "Residual300"].includes(item.value);
+    }
+    $("runs").dataset.active = "clearance";
+    $("runs").textContent =
+      "Residual300 由五個模型投票修正 Trend。TieDQN 只在平手時介入，支援種子 11、22。Arrival 估計 5 秒內抵達的綠燈車流。";
+    return;
+  }
+  $("runs").dataset.active = "";
+  for (const item of $("methods").querySelectorAll("input")) {
+    const hidden = clearanceMethods.slice(2).includes(item.value);
+    item.parentElement.hidden = hidden;
+    if (hidden) item.checked = false;
+  }
   const study = !train() && $("point").value === "study";
   $("sample").disabled = study;
   if (study) {
@@ -143,7 +184,9 @@ function models() {
     return;
   }
   for (const item of $("methods").querySelectorAll("input")) {
-    item.disabled = extra.includes(item.value) && $("point").value !== "final";
+    item.disabled =
+      clearanceMethods.slice(2).includes(item.value) ||
+      (extra.includes(item.value) && $("point").value !== "final");
     if (item.disabled) item.checked = false;
   }
   if (train()) return;
