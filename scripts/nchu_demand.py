@@ -12,6 +12,7 @@ FIELDS = ["site", "basis", "source", "survey_start", "start", "arm", "exit", "mo
 # A pedestrian crosses the named arm. Motor traffic enters arm and leaves exit.
 KEYS = {(a, b, mode) for a in ARMS for b in ARMS if b != a for mode in ("car", "motorcycle")}
 KEYS.update((a, a, "pedestrian") for a in ARMS)
+PARKING_KEYS = {(a, "P", "motorcycle") for a in ARMS} | {("P", a, "motorcycle") for a in "NEW"}
 
 
 def load_counts(path):
@@ -30,13 +31,13 @@ def load_counts(path):
             key = (row["arm"], row["exit"], row["mode"])
             bucket = bins.setdefault(start, {})
             count = int(row["count"])
-            if start < 0 or start % 900 or key not in KEYS or key in bucket or count < 0:
+            if start < 0 or start % 900 or key not in KEYS | PARKING_KEYS or key in bucket or count < 0:
                 raise ValueError(f"Invalid or duplicate count: {row}")
             bucket[key] = count
     if len(provenance) != 1 or sorted(bins) != list(range(0, len(bins) * 900, 900)):
         raise ValueError("Require a single documented source and contiguous bins starting at zero")
     for start, bucket in bins.items():
-        if set(bucket) != KEYS:
+        if set(bucket) not in (KEYS, KEYS | PARKING_KEYS):
             raise ValueError(f"Incomplete interval {start}; unknown counts must not be filled as zero")
     return bins
 
@@ -50,7 +51,9 @@ def routes(bins, seed, path, network):
     rng = random.Random(seed)
     root = ET.Element("routes")
     for name, vclass in (("car", "passenger"), ("motorcycle", "motorcycle")):
-        ET.SubElement(root, "vType", id=name, vClass=vclass)
+        ET.SubElement(root, "vType", id=name, vClass=vclass,
+                      latAlignment="center" if name == "car" else "right",
+                      width="1.8" if name == "car" else "0.8")
     events = []
     for start, bucket in sorted(bins.items()):
         for key, count in sorted(bucket.items()):
@@ -62,9 +65,11 @@ def routes(bins, seed, path, network):
         if mode == "pedestrian":
             length = float(net.find(f".//edge[@id='{arm}_in']/lane").get("length"))
             person = ET.SubElement(root, "person", **args, departPos=str(max(1, length - 4)))
-            ET.SubElement(person, "walk", edges=f"{arm}_in {arm}_out", arrivalPos="4")
+            crossing = next(e.get("id") for e in net.findall("edge[@function='crossing']")
+                            if f"{arm}_in" in e.get("crossingEdges").split())
+            ET.SubElement(person, "walk", edges=f"{arm}_in {crossing} {arm}_out", arrivalPos="4")
         else:
-            vehicle = ET.SubElement(root, "vehicle", **args, type=mode)
+            vehicle = ET.SubElement(root, "vehicle", **args, type=mode, departLane="best")
             ET.SubElement(vehicle, "route", edges=f"{arm}_in {dest}_out")
     write_xml(root, path)
 

@@ -13,6 +13,7 @@ import traci.constants as tc
 
 from nchu_demand import ARMS, load_counts, routes
 from nchu_scenario import network
+from nchu_parking import apply_parking_gate
 
 
 class Signal:
@@ -25,7 +26,7 @@ class Signal:
         self.durations = [int(p.get("duration")) for p in phases]
         self.crossings = [e.get("id") for e in net.findall("edge[@function='crossing']")]
         links = net.findall("connection[@tl='gate']")
-        if self.durations != [20, 5, 3, 2] * 2 or len(self.crossings) != 4:
+        if self.durations != [20, 5, 3, 2] * 2 or len(self.crossings) != 5:
             raise ValueError("Unrecognized NCHU clearance program")
         # Group 0/1 are defined by the generated program; verify the incoming arms.
         self.arms = []
@@ -93,7 +94,8 @@ class GateEnv(gym.Env):
             traci.start(["sumo", "-n", str(net_file), "-r", str(route_file), "--seed", str(self.traffic_seed),
                          "--tripinfo-output", str(self.directory / "trips.xml"),
                          "--statistic-output", str(self.directory / "stats.xml"),
-                         "--collision.action", "warn", "--no-step-log", "true"], label=label)
+                         "--collision.action", "warn", "--collision.check-junctions", "true",
+                         "--step-length", "0.2", "--no-step-log", "true"], label=label)
             self.conn = traci.getConnection(label)
             self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.states[0])
             for arm in ARMS:
@@ -125,13 +127,15 @@ class GateEnv(gym.Env):
         for _ in range(5):
             if self.signal.advance(action, self.occupied):
                 self.conn.trafficlight.setRedYellowGreenState("gate", self.signal.states[self.signal.phase])
-            self.conn.simulationStep()
+            for _ in range(5):
+                apply_parking_gate(self.conn)
+                self.conn.simulationStep()
+                for person in self.conn.simulation.getDepartedPersonIDList():
+                    self.conn.person.subscribe(person, [tc.VAR_SPEED])
+                for person, values in self.conn.person.getAllSubscriptionResults().items():
+                    if 0 <= values[tc.VAR_SPEED] < 0.1:
+                        self.pedestrian_wait[person] += 0.2
             self.time += 1
-            for person in self.conn.simulation.getDepartedPersonIDList():
-                self.conn.person.subscribe(person, [tc.VAR_SPEED])
-            for person, values in self.conn.person.getAllSubscriptionResults().items():
-                if 0 <= values[tc.VAR_SPEED] < 0.1:
-                    self.pedestrian_wait[person] += 1
             edges = self.conn.edge.getAllSubscriptionResults()
             self.queues = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_HALTING_NUMBER] for a in ARMS]
             self.vehicles = [edges[a + "_in"][tc.LAST_STEP_VEHICLE_NUMBER] for a in ARMS]

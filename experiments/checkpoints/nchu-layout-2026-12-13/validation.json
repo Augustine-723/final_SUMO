@@ -1,0 +1,162 @@
+{
+  "checkpoint": "checkpoint/nchu-layout-2026-12-13",
+  "date": "2026-12-13",
+  "timezone": "Asia/Taipei",
+  "branch": "feature/nchu-road-layout",
+  "sumo": "Eclipse SUMO sumo 1.29.0",
+  "record_type": "Results already observed in the current work session; no RL training was run.",
+  "tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 6,
+    "failed": 0,
+    "parking_seeds": [
+      7,
+      42,
+      101
+    ],
+    "parking_test_output_source": "Captured unittest results in the current work session",
+    "parking_mean_vehicle_wait_s": {
+      "7": 20.15,
+      "42": 11.66,
+      "101": 18.55
+    },
+    "per_seed_completed": {
+      "car": 72,
+      "motorcycle": 114,
+      "pedestrian": 48
+    },
+    "per_seed_exit_entries": {
+      "E_out": 6,
+      "W_out": 6,
+      "N_out": 6
+    },
+    "per_seed_collisions": 0,
+    "per_seed_teleports": 0,
+    "per_seed_red_reference_entries": 0
+  },
+  "fixed_time_synthetic": {
+    "offpeak": {
+      "summary": {
+        "basis": "synthetic",
+        "source": "offpeak_v1",
+        "input_sha256": "6dd8c773014e673a8382b7167afc498ae58250e80877e05dcdcfc8a8e959377e",
+        "verified_crossings": 36,
+        "vehicle_wait_mean_s": 9.13,
+        "seed": 42,
+        "input": "offpeak_synthetic.csv",
+        "expected": {
+          "pedestrian": 36,
+          "car": 106,
+          "motorcycle": 42
+        },
+        "completed": {
+          "car": 106,
+          "motorcycle": 42,
+          "pedestrian": 36
+        },
+        "teleports": 0,
+        "person_teleports": 0,
+        "collisions": 0
+      },
+      "control": {
+        "behavior": "reference green plus unsignalized yielding",
+        "held_vehicle_steps": 0,
+        "exit_entries": {
+          "E_out": 0,
+          "W_out": 0,
+          "N_out": 0
+        },
+        "red_reference_entries": 0,
+        "clearance_extension_steps": 1
+      }
+    },
+    "morning": {
+      "summary": {
+        "basis": "synthetic",
+        "source": "morning_v1",
+        "input_sha256": "7b0c4b6afb12ce0ebf46a862e59283fd0885b1ba216ea1dae5ec73178a3dfda2",
+        "verified_crossings": 120,
+        "vehicle_wait_mean_s": 10.56,
+        "seed": 42,
+        "input": "morning_synthetic.csv",
+        "expected": {
+          "pedestrian": 120,
+          "car": 195,
+          "motorcycle": 85
+        },
+        "completed": {
+          "car": 195,
+          "motorcycle": 85,
+          "pedestrian": 120
+        },
+        "teleports": 0,
+        "person_teleports": 0,
+        "collisions": 0
+      },
+      "control": {
+        "behavior": "reference green plus unsignalized yielding",
+        "held_vehicle_steps": 0,
+        "exit_entries": {
+          "E_out": 0,
+          "W_out": 0,
+          "N_out": 0
+        },
+        "red_reference_entries": 0,
+        "clearance_extension_steps": 112
+      }
+    },
+    "evening": {
+      "summary": {
+        "basis": "synthetic",
+        "source": "evening_v1",
+        "input_sha256": "417ce878c5b1da2f2c4ad3ed5436d987b62fbe6c87594d7fb581b6fbe9dcf1b4",
+        "verified_crossings": 112,
+        "vehicle_wait_mean_s": 10.87,
+        "seed": 42,
+        "input": "evening_synthetic.csv",
+        "expected": {
+          "pedestrian": 112,
+          "car": 213,
+          "motorcycle": 95
+        },
+        "completed": {
+          "motorcycle": 95,
+          "car": 213,
+          "pedestrian": 112
+        },
+        "teleports": 0,
+        "person_teleports": 0,
+        "collisions": 0
+      },
+      "control": {
+        "behavior": "reference green plus unsignalized yielding",
+        "held_vehicle_steps": 0,
+        "exit_entries": {
+          "E_out": 0,
+          "W_out": 0,
+          "N_out": 0
+        },
+        "red_reference_entries": 0,
+        "clearance_extension_steps": 87
+      }
+    }
+  },
+  "known_limitations": [
+    "One emergency braking warning in morning seed 42.",
+    "Geometry and timing assumptions are not field-calibrated.",
+    "GUI preparation and generated geometry preview checked; no interactive GUI inspection.",
+    "Old RL results must be reevaluated on this network."
+  ],
+  "source_sha256": {
+    "scripts/nchu_scenario.py": "0e55bb22eb08e5462a0a345f4e29d06666cce6afac13ff86881493a772c1249b",
+    "scripts/nchu_parking.py": "35d4fc691f5c0dd63b3aa935df8893b9bf5241057bec94f530c94cf7b02160ea",
+    "scripts/nchu_env.py": "70c2599ed1e59141f93e3bd3223cfc4268086b327a90b186f99a32f55b174d0b",
+    "scripts/nchu_demand.py": "acf38f682587f9ffd52027688097a779212f69ee4413c9dbd98d18a3e0a005bb",
+    "scripts/nchu_gui.py": "fd802194be7eec4811be7d49ed084625e38e8c455b7347c92efda550faf04ee8",
+    "sumo/nchu/geometry.csv": "a163b02c16a691fbcf1229bd65894d35c68c8db16d09bd5450c9ee08d493a0ff",
+    "sumo/nchu/layout.json": "2e41411817efaf58db87330b943368ce1affaf1a6de507e77ba831d2d4be6a50",
+    "data/nchu/parking_layout_synthetic.csv": "6b8646637c118ca3b8081fe3c82c2d642a602d18b2c5a541015fbd98183a612a",
+    "tests/test_nchu_env.py": "ef7e471614709441217c076e61c34ea94d59313e89e0aa5a382d14083d0b0f55",
+    "tests/test_nchu_layout.py": "410fdbf2ed63de86e493ef9bd88d590f7d6ec9517478dca589864ac955496d6c"
+  }
+}
