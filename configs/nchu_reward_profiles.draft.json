@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "mixed_implementation_reference_not_loaded_by_runtime",
+  "description": "Reference menu, not a runtime configuration file. Select implemented profiles using the CLI; editing these weights does not change the simulator. Fair/adaptive profiles remain proposals.",
+  "implemented_profiles": ["legacy_main_queue", "balanced_wait"],
+  "recommended_research_profile": "balanced_wait",
+  "selection_scope": "Select before training; changing profiles requires a separately trained model.",
+  "profiles": {
+    "legacy_main_queue": {
+      "implementation_status": "implemented",
+      "label_zh": "舊版：主路排隊",
+      "vehicle_scope": "N/E/S/W incoming edges only; excludes parking and internal junction lanes",
+      "vehicle_wait_weight": 1.0,
+      "pedestrian_wait_weight": 0.0,
+      "overdue_weight": 0.0,
+      "actual_switch_weight": 0.0,
+      "adaptive": false
+    },
+    "balanced_wait": {
+      "implementation_status": "implemented",
+      "label_zh": "建議主實驗：全部車流與行人等待",
+      "vehicle_scope": "All network vehicles, including parking and internal lanes, plus overdue scheduled departures not inserted",
+      "vehicle_wait_weight": 1.0,
+      "pedestrian_wait_weight": 1.0,
+      "overdue_weight": 0.0,
+      "actual_switch_weight": 0.0,
+      "adaptive": false
+    },
+    "fair_wait": {
+      "implementation_status": "planned_not_supported_by_runtime",
+      "label_zh": "公平性：對等候過久者追加成本",
+      "vehicle_scope": "Same as balanced_wait",
+      "vehicle_wait_weight": 1.0,
+      "pedestrian_wait_weight": 1.0,
+      "overdue_weight": 1.0,
+      "vehicle_overdue_threshold_s": null,
+      "pedestrian_overdue_threshold_s": null,
+      "actual_switch_weight": 0.0,
+      "adaptive": false,
+      "requires_before_use": "Choose and record overdue thresholds using the research service target and validation data. Null is unknown, not zero."
+    },
+    "adaptive_load": {
+      "implementation_status": "planned_not_supported_by_runtime",
+      "label_zh": "進階實驗：依可見排隊狀況調整權重",
+      "vehicle_scope": "Same as balanced_wait, with disjoint origin groups N/E/S/W/P",
+      "base_vehicle_wait_weight": 1.0,
+      "base_pedestrian_wait_weight": 1.0,
+      "adaptive_weight_bounds": [1.0, 3.0],
+      "queue_reference_by_arm": {"N": null, "E": null, "S": null, "W": null, "P": null},
+      "pedestrian_queue_reference_by_crossing": {"N": null, "E": null, "S": null, "W": null},
+      "ewma_time_constant_s": null,
+      "actual_switch_weight": 0.0,
+      "adaptive": true,
+      "requires_before_use": "Freeze queue references, smoothing and scaling on training/validation data. Include current weights in observations and logs. Do not retune from final-test outcomes."
+    }
+  },
+  "comparison_rules": [
+    "DQN and PPO use the same selected reward and observation version in the primary comparison.",
+    "Compare reward designs separately after the primary algorithm study.",
+    "Use physical waiting, queue, completion, fairness and safety metrics to compare profiles; raw returns with different weights are not comparable.",
+    "Safety is enforced by the signal controller and scenario validation, not exchanged for a finite reward penalty."
+  ]
+}

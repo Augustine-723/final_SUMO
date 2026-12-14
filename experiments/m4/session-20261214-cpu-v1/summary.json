@@ -1,0 +1,74 @@
+{
+  "updated_utc": "2026-12-14T09:13:00.633578+00:00",
+  "contract_sha256": "f095acc8a55fae1257fb2d597431b568613a4ff1212a0ab230e890b25f36bab1",
+  "basis": "synthetic",
+  "formal_test_complete_and_valid": false,
+  "final_test_cases": 0,
+  "expected_final_test_cases": 1080,
+  "pilot_cases": 5,
+  "invalid_final_cases": 0,
+  "training_progress": [
+    {
+      "category": "pilots",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 2,
+      "status": "training_complete_pending_validation"
+    },
+    {
+      "category": "pilots",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 2,
+      "status": "training_complete_pending_validation"
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 1,
+      "status": "checkpointed"
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 22,
+      "episodes": 1,
+      "status": "checkpointed"
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 33,
+      "episodes": 1,
+      "status": "checkpointed"
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 1,
+      "status": "checkpointed"
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 22,
+      "episodes": 1,
+      "status": "checkpointed"
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 33,
+      "episodes": 0,
+      "status": "failed_quality_check"
+    }
+  ],
+  "comparisons": 0,
+  "note": "Pilot and training returns do not establish algorithm superiority. Emergency braking and safety interventions remain diagnostics even when valid=true. Bootstrap resamples model seeds independently and common traffic seeds jointly; only three model seeds limits precision.",
+  "failed_training_episodes": [
+    "models/PPO-33/failed_episode_0001.json"
+  ],
+  "study_status": "abandoned_after_collision"
+}

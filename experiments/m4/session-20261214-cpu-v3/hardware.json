@@ -1,0 +1,7 @@
+{
+  "python": "3.11.18",
+  "torch": "2.5.1+cpu",
+  "cuda_available": false,
+  "gpu": "name, memory.total [MiB], driver_version\nNVIDIA GeForce GTX 1650, 4096 MiB, 616.92",
+  "note": "GPU inventory is not a measured GPU training speedup."
+}

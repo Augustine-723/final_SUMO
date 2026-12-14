@@ -1,0 +1,8 @@
+session_id,interval_start_s,interval_end_s,arm,exit,mode,count,source,notes
+,,,N,P,motorcycle,,,
+,,,E,P,motorcycle,,,
+,,,S,P,motorcycle,,,
+,,,W,P,motorcycle,,,
+,,,P,E,motorcycle,,,
+,,,P,W,motorcycle,,,
+,,,P,N,motorcycle,,,

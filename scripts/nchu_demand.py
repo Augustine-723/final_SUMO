@@ -1,6 +1,7 @@
 """Convert one NCHU gate episode of complete quarter-hour counts into SUMO demand."""
 import argparse
 import csv
+import json
 import random
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -47,7 +48,26 @@ def write_xml(root, path):
     ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
 
 
-def routes(bins, seed, path, network):
+def load_directions(path, bins):
+    if path is None:
+        return None
+    result = {}
+    for row in json.loads(Path(path).read_text(encoding="utf-8-sig")):
+        if type(row["start"]) is not int:
+            raise ValueError("Directional metadata start must be an integer count-bin boundary")
+        key = row["start"], row["arm"]
+        forward, reverse = row["forward"], row["reverse"]
+        if (key in result or key[0] not in bins or key[1] not in ARMS
+                or type(forward) is not int or type(reverse) is not int or min(forward, reverse) < 0
+                or forward + reverse != bins[key[0]][(key[1], key[1], "pedestrian")]):
+            raise ValueError("Directional pedestrian totals must exactly match counts")
+        result[key] = forward, reverse
+    if set(result) != {(start, a) for start in bins for a in ARMS}:
+        raise ValueError("Incomplete pedestrian direction metadata")
+    return result
+
+
+def routes(bins, seed, path, network, pedestrian_directions=None):
     rng = random.Random(seed)
     root = ET.Element("routes")
     for name, vclass in (("car", "passenger"), ("motorcycle", "motorcycle")):
@@ -57,17 +77,19 @@ def routes(bins, seed, path, network):
     events = []
     for start, bucket in sorted(bins.items()):
         for key, count in sorted(bucket.items()):
-            for _ in range(count):
-                events.append((start + rng.randrange(900), key))
+            forward = pedestrian_directions[start, key[0]][0] if key[2] == "pedestrian" and pedestrian_directions else count
+            for number in range(count):
+                events.append((start + rng.randrange(900), (*key, number >= forward)))
     net = ET.parse(network)
-    for i, (depart, (arm, dest, mode)) in enumerate(sorted(events)):
+    for i, (depart, (arm, dest, mode, reverse)) in enumerate(sorted(events)):
         args = {"id": f"{mode}_{i}", "depart": str(depart)}
         if mode == "pedestrian":
             length = float(net.find(f".//edge[@id='{arm}_in']/lane").get("length"))
-            person = ET.SubElement(root, "person", **args, departPos=str(max(1, length - 4)))
+            person = ET.SubElement(root, "person", **args, departPos="4" if reverse else str(max(1, length - 4)))
             crossing = next(e.get("id") for e in net.findall("edge[@function='crossing']")
                             if f"{arm}_in" in e.get("crossingEdges").split())
-            ET.SubElement(person, "walk", edges=f"{arm}_in {crossing} {arm}_out", arrivalPos="4")
+            edges = f"{arm}_out {crossing} {arm}_in" if reverse else f"{arm}_in {crossing} {arm}_out"
+            ET.SubElement(person, "walk", edges=edges, arrivalPos=str(max(1, length - 4)) if reverse else "4")
         else:
             vehicle = ET.SubElement(root, "vehicle", **args, type=mode, departLane="best")
             ET.SubElement(vehicle, "route", edges=f"{arm}_in {dest}_out")

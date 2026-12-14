@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "basis": "synthetic",
+  "config": {
+    "schema_version": 1,
+    "experiment": "nchu_m4_v2_safe_transitions",
+    "algorithms": [
+      "DQN",
+      "PPO"
+    ],
+    "training_seeds": [
+      11,
+      22,
+      33
+    ],
+    "episodes": 30,
+    "pilot_episodes": 2,
+    "horizon_s": 2700,
+    "decision_interval_s": 5,
+    "reward_profile": "balanced_wait",
+    "observation_version": "research_v1",
+    "hidden_layers": [
+      64,
+      64
+    ],
+    "train_scenarios": [
+      "offpeak",
+      "morning",
+      "evening"
+    ],
+    "validation_scenarios": [
+      "offpeak",
+      "morning",
+      "evening"
+    ],
+    "validation_traffic_seeds": [
+      101,
+      102
+    ],
+    "validation_checkpoints": [
+      15,
+      30
+    ],
+    "test_scenarios": [
+      "offpeak",
+      "morning",
+      "evening",
+      "directional",
+      "reversal",
+      "pedestrian_parking_peak"
+    ],
+    "test_traffic_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "selection_metric": "maximum mean validation balanced_wait return among complete, collision-free, teleport-free checkpoints",
+    "terminal_semantics": "finite episode horizon is terminal in the M4 training wrapper",
+    "DQN": {
+      "learning_rate": 0.0005,
+      "gamma": 0.98,
+      "buffer_size": 20000,
+      "learning_starts": 180,
+      "batch_size": 64,
+      "train_freq": 4,
+      "gradient_steps": 1,
+      "target_update_interval": 540,
+      "exploration_fraction": 0.55,
+      "exploration_final_eps": 0.05
+    },
+    "PPO": {
+      "learning_rate": 0.0003,
+      "gamma": 0.98,
+      "n_steps": 180,
+      "batch_size": 60,
+      "n_epochs": 5,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2
+    },
+    "device": "cpu"
+  },
+  "scenarios": {
+    "offpeak": {
+      "role": "train",
+      "files": {
+        "counts.csv": "4fd5d2f9146ecf68e3230e8e5d175cfe28c433699739fac3f672118e7eb70ec5",
+        "pedestrian_directions.json": "0afe8ef92be5c8a2b3c36a2539ec80ea9c4eb7fc174d0b7afbdda72fdfa7eff0",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "morning": {
+      "role": "train",
+      "files": {
+        "counts.csv": "beb970717dcbef3485b0013758e91aa4ac763c3e6c56d2a5fa9f5458e38d4742",
+        "pedestrian_directions.json": "119b35b7f4864c7e43b0821d646f601de0f6130e6c718fb435e35ca1481e3f1c",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "evening": {
+      "role": "train",
+      "files": {
+        "counts.csv": "32938b766ba1eb9589065becb4c5dac5d3780b66131570a795d436d0c22274d7",
+        "pedestrian_directions.json": "89a25668f5f7cccef3ee1737d06632640269d32d89c9a290eb3a5e92e3826460",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "directional": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "6f56aeb75bca0fd35aa9c56568311446ba1cb51aea11d84e23ece7d4a7c2aabc",
+        "pedestrian_directions.json": "63605b796f0e1530709c0137c201c96ed5ec7de98b242698d44443b793de25e8",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "reversal": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "04b95deef7b46430be87f8f5689d532f7c709545abb17ff2d929e02e9b4a5731",
+        "pedestrian_directions.json": "63605b796f0e1530709c0137c201c96ed5ec7de98b242698d44443b793de25e8",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "pedestrian_parking_peak": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "94109d619d68ceafb7d89fb5f49a0afb66e7bd9e3c59784da174b7bdc90afd71",
+        "pedestrian_directions.json": "e279dfa0422b758926143af6a14da1983f9fbe9c1648a220724fb81018f1b6bf",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/nchu_env.py": "e85137938d3e76b3ce64b986d16e45c7a0ed72280fbaf7c7b40b8ca2d5d723d9",
+    "scripts/nchu_signal_plan.py": "91ae1c4237a53ee1cc6eb7fdda94d945a5161588e803e33eb5642f68dedcad94",
+    "scripts/nchu_research_metrics.py": "0ec9c111d6a3122fc508ad0a250674c66dabb8e75d1b65c34c04d4a6f89d7474",
+    "scripts/nchu_demand.py": "d6c7e174410ff36dd54708111f88d43d4cd19ea657e7e29239bd1a1bb8deb8e0",
+    "scripts/nchu_parking.py": "35d4fc691f5c0dd63b3aa935df8893b9bf5241057bec94f530c94cf7b02160ea",
+    "scripts/nchu_scenario.py": "0e55bb22eb08e5462a0a345f4e29d06666cce6afac13ff86881493a772c1249b",
+    "scripts/nchu_m4_data.py": "6d5c2e4cbbf9a8d7e9017e4197e57b0fff3169f9d7527e9dcc1a3cbbd40f3d56",
+    "scripts/nchu_m4_core.py": "3c742ae20e7a03a169ecc1efa22a2b65a6eaacb73e6f0829365a57566bac7ec0",
+    "scripts/nchu_m4.py": "49b6c442f05fcc55bb2edd0298cfb6a1fd69ff4097557cee49a8df7a0662333b",
+    "sumo/nchu/geometry.csv": "a163b02c16a691fbcf1229bd65894d35c68c8db16d09bd5450c9ee08d493a0ff",
+    "sumo/nchu/layout.json": "2e41411817efaf58db87330b943368ce1affaf1a6de507e77ba831d2d4be6a50",
+    "configs/m4.json": "db9823f6d6a8dfa11c0418850f3ba95d42732eed23e0e5f443e2c80e0612fba2"
+  },
+  "contract_sha256": "4f73ac069d97ec513288ff161b796e16f85d0dd0b21e6382cf62b308cf9ed7d8"
+}

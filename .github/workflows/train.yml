@@ -1,13 +1,6 @@
 name: NCHU Phase 6 training
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/train.yml'
-      - 'scripts/nchu_train.py'
-      - 'scripts/nchu_training_report.py'
-      - 'configs/phase6.json'
-      - 'requirements-training.txt'
 permissions:
   contents: read
 env:

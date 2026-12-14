@@ -1,0 +1,9 @@
+{
+  "status": "blocked_quality_failure",
+  "model": "PPO-22",
+  "episode": 2,
+  "scenario": "evening",
+  "traffic_seed": 1220001,
+  "reason": "Reproducible pedestrian jam, vehicle-person collision and teleports; stop formal training pending a shared geometry/control fix. Existing complete checkpoints are preserved for diagnosis, not final comparison.",
+  "next_action": "Inspect recorded FCD, walking-area geometry, crossing admission and permissive-turn yielding; add regression coverage before preparing a corrected experiment."
+}

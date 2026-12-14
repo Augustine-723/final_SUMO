@@ -1,0 +1,8 @@
+{
+  "requested_device": "cuda",
+  "torch": "2.5.1+cpu",
+  "cuda_available": false,
+  "silent_cpu_fallback": false,
+  "expected_rejection": "CUDA PyTorch is unavailable. See requirements-m4-gpu.txt; CPU is not silently substituted.",
+  "gpu_training_tested": false
+}

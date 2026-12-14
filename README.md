@@ -4,6 +4,18 @@ Windows / Conda `sumo_rl` 的中興大學路網、機車停車場及 GUI 啟動�
 
 目前進度與下次接續事項：[2026-12-13 路網檢查節點及 RL 比較規劃](docs/progress/2026-12-13.md)，標籤 `checkpoint/nchu-layout-2026-12-13`。
 
+M2／M3 的獨立號誌回放、65 維研究觀測與 balanced_wait 已完成合成驗證，使用方式見 [執行說明](docs/nchu_m2_m3.md)。M4 已開始 DQN／PPO 短程驗證及可續跑多種子訓練，規格、Windows 指令與 GPU 選配見 [M4 執行說明](docs/nchu_m4.md)。正式完整訓練與最終比較仍須依實驗進度確認。[先前暫停紀錄](docs/progress/2026-12-14-m2-m3-wip.md) 保留供追溯。
+
+[最新完成節點與下次接續清單](docs/progress/2026-12-14-m2-m3-complete.md)。
+
+[M4 目前節點、時限存檔與接續指令](docs/progress/2026-12-14-m4.md)。
+
+[本次研究分支的範圍、驗證與已知阻擋](docs/branches/nchu-research-m2-m4.md)。
+
+M4 長程品質檢查發現 PPO／22 第 2 回合的車人碰撞與 teleport，正式訓練已暫停；checkpoint 與重現證據保留，須先修復共用環境，不能直接視為完整演算法比較。
+
+2026-12-14 研究規劃：[先 DQN／PPO 多種子、後 A2C，現場時制、觀測與獎勵設計](docs/nchu_research_plan.md)。[現場人工調查範本](data/nchu/field_templates/README.md) 的未知秒數與數量仍留白；匯入器與兩種獎勵已可使用，公平性／動態獎勵仍待後續實作。
+
 強化學習期末專題。正式研究路口為臺中市南區興大路 × 學府路（國立中興大學校門口）。目標是在此路口，比較 Fixed-Time、DQN 與 PPO 面對時變實測車流的表現。第一階段用合成十字路口驗證環境。每個進口一條直行車道，採固定時制；真實地圖、行人與模型訓練排在後續階段。
 
 ## 安裝

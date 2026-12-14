@@ -1,8 +1,6 @@
 name: NCHU frozen-policy evaluation
 on:
   workflow_dispatch:
-  push:
-    paths: ['configs/phase7.json', 'scripts/nchu_test_policies.py', '.github/workflows/final.yml']
 permissions:
   contents: read
   actions: read

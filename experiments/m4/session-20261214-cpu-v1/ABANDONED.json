@@ -1,0 +1,5 @@
+{
+  "status": "abandoned_after_collision",
+  "replacement": "results/m4/session-20261214-cpu-v2",
+  "reason": "Independent pedestrian event caused direct vehicle green-to-red; v2 introduces actual yellow and all-red transitions. Do not reuse v1 models for v2 comparison."
+}
