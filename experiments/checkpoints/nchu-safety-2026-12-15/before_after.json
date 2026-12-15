@@ -1,0 +1,57 @@
+{
+  "original_recorded": {
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "collisions": 1,
+    "vehicle_teleports": 17,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 3
+  },
+  "approach_only_recorded": {
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 0
+  },
+  "approach_only_actuated": {
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "collisions": 0,
+    "vehicle_teleports": 9,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 2
+  },
+  "fixed_recorded": {
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 0
+  },
+  "fixed_actuated": {
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 0
+  }
+}

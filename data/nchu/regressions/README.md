@@ -16,3 +16,5 @@ python scripts/nchu_safety_validation.py --suite --out results/safety/acceptance
 `--suite` 包含三個 recorded 交通種子、固定／感應／回放基準，以及交替、隨機、持續請求單一車行組等邊界案例，共十案；所有案例都包含雙向行人。相同種子核對相同路徑、時間長度與名義行人計畫。驗收要求零碰撞、零 teleport、零行人卡住警告，以及全部完成。
 
 `actions.json` 的 `original_failure` 是修正前的歷史證據，不是允許失敗的門檻；修正後仍以零失敗驗收。資料夾的 `.gitattributes` 保留原始位元組，避免 Git 的換行轉換破壞輸入 SHA-256。`internal_waiting_policy=automatic` 僅供重現舊問題，正式設定使用 `approach`。
+
+`reference.rou.xml` 保存原交通種子全部出發事件。跨 Windows／Linux 逐項比較 ID、車種、出發秒數、道路路徑及行人方向；只有由 netconvert 車道長度導出的步行端點允許 0.02 m 數值差異，不以 Windows XML 的整檔 byte hash 判定跨平台相同。各控制器在同一平台仍須有相同完整路由 SHA-256，碰撞／teleport／jam 條件不放寬。

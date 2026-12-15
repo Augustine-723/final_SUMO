@@ -12,7 +12,7 @@ M2／M3 的獨立號誌回放、65 維研究觀測與 balanced_wait 已完成合
 
 [本次研究分支的範圍、驗證與已知阻擋](docs/branches/nchu-research-m2-m4.md)。
 
-M4 長程品質檢查發現 PPO／22 第 2 回合的車人碰撞與 teleport，正式訓練已暫停；checkpoint 與重現證據保留，須先修復共用環境，不能直接視為完整演算法比較。
+2026-12-15 已處理 CI 版本、左轉等待點與停車場速度覆寫問題，並補上不需原模型的安全回歸；驗收進度見 [第 1～3 項修復紀錄](docs/progress/2026-12-15-safety-fixes.md) 與 [操作說明](docs/nchu_safety.md)。v3 模型及失敗證據保留作歷史；正式 v4 訓練尚未開始，不能視為完整演算法比較。
 
 2026-12-14 研究規劃：[先 DQN／PPO 多種子、後 A2C，現場時制、觀測與獎勵設計](docs/nchu_research_plan.md)。[現場人工調查範本](data/nchu/field_templates/README.md) 的未知秒數與數量仍留白；匯入器與兩種獎勵已可使用，公平性／動態獎勵仍待後續實作。
 
@@ -20,16 +20,17 @@ M4 長程品質檢查發現 PPO／22 第 2 回合的車人碰撞與 teleport，�
 
 ## 安裝
 
-Ubuntu 24.04，Python 3.11，使用系統的 SUMO 與虛擬環境中的 Python 套件。先安裝 python3.11 及對應 venv，或用既有 Python 3.11 環境。圖形示範需要桌面顯示。
+Ubuntu 24.04、Python 3.11，使用固定 SUMO 1.29.0 wheel 與相同版本的 Python 介面。先安裝 python3.11 及對應 venv，或用既有 Python 3.11 環境。圖形示範需要桌面顯示；CI 使用 xvfb。
 
 ```bash
 sudo apt-get update
-sudo apt-get install sumo sumo-tools
-export SUMO_HOME=/usr/share/sumo
+sudo apt-get install xvfb xauth libgl1 libglu1-mesa
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python scripts/check_environment.py
+python -m pip install -r requirements.txt eclipse-sumo==1.29.0
+export SUMO_HOME="$(python -c 'import sumo; print(sumo.SUMO_HOME)')"
+export PATH="$SUMO_HOME/bin:$PATH"
+python scripts/check_environment.py --require-sumo-version 1.29.0
 ```
 
 ## 執行與驗收

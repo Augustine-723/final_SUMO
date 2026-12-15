@@ -1,0 +1,30 @@
+[
+  {
+    "controller": "recorded",
+    "verified": true,
+    "position_tolerance_m": 0.02,
+    "rounded_endpoints": 0,
+    "maximum_endpoint_delta_m": 0
+  },
+  {
+    "controller": "fixed",
+    "verified": true,
+    "position_tolerance_m": 0.02,
+    "rounded_endpoints": 0,
+    "maximum_endpoint_delta_m": 0
+  },
+  {
+    "controller": "actuated",
+    "verified": true,
+    "position_tolerance_m": 0.02,
+    "rounded_endpoints": 0,
+    "maximum_endpoint_delta_m": 0
+  },
+  {
+    "controller": "replay",
+    "verified": true,
+    "position_tolerance_m": 0.02,
+    "rounded_endpoints": 0,
+    "maximum_endpoint_delta_m": 0
+  }
+]

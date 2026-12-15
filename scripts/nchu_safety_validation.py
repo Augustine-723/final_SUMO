@@ -2,9 +2,11 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import random
 import shutil
+from xml.etree import ElementTree as ET
 
 from nchu_control import baseline_action
 from nchu_env import GateEnv
@@ -13,6 +15,34 @@ from nchu_quality import quality_errors
 ACCEPTANCE_CASES = [('recorded',1220001), ('recorded',42), ('recorded',101),
                     ('fixed',1220001), ('actuated',1220001), ('replay',1220001),
                     ('alternate',101), ('random',101), ('hold_ew',42), ('hold_ns',42)]
+
+
+def verify_route_reference(actual, reference, position_tolerance_m=0.02):
+    """Compare all demand events, allowing only centimetric endpoint rounding.
+
+    netconvert builds on Windows/Linux may round lane-derived pedestrian
+    endpoints differently. Departures, IDs, types, routes and directions must
+    still be identical; a platform-specific XML byte hash cannot express this.
+    """
+    differences=[]
+    def compare(a,b,path):
+        if a.tag!=b.tag or set(a.attrib)!=set(b.attrib) or len(a)!=len(b):
+            raise ValueError(f'Route structure differs at {path}')
+        for key,value in a.attrib.items():
+            expected=b.get(key)
+            if key in ('departPos','arrivalPos'):
+                delta=abs(float(value)-float(expected))
+                if not math.isfinite(delta) or delta>position_tolerance_m+1e-9:
+                    raise ValueError(f'Route position differs at {path}/{key}: {value} vs {expected}')
+                if delta:
+                    differences.append(delta)
+            elif value!=expected:
+                raise ValueError(f'Route event differs at {path}/{key}: {value} vs {expected}')
+        for index,(aa,bb) in enumerate(zip(a,b)):
+            compare(aa,bb,f'{path}/{index}:{aa.tag}')
+    compare(ET.parse(actual).getroot(),ET.parse(reference).getroot(),'routes')
+    return {'verified':True,'position_tolerance_m':position_tolerance_m,
+            'rounded_endpoints':len(differences),'maximum_endpoint_delta_m':max(differences,default=0)}
 
 
 def run(fixture, out, *, controller='recorded', seed=None, layout=None, trace=False):
@@ -34,6 +64,8 @@ def run(fixture, out, *, controller='recorded', seed=None, layout=None, trace=Fa
     rng = random.Random(seed)
     try:
         env.reset(seed=seed)
+        reference_check=(verify_route_reference(env.directory/'gate.rou.xml',fixture/'reference.rou.xml')
+                         if seed==record['traffic_seed'] else None)
         for index, request in enumerate(record['actions']):
             if controller=='recorded':
                 action=request
@@ -55,6 +87,7 @@ def run(fixture, out, *, controller='recorded', seed=None, layout=None, trace=Fa
             if path.is_file():
                 shutil.copy2(path,out/path.name)
         info.update(experiment_controller=controller, training_performed=False,
+                    route_reference=reference_check,
                     recorded_actions_sha256=hashlib.sha256((fixture/'actions.json').read_bytes()).hexdigest())
         info['validation_errors']=quality_errors(info)
         info['valid']=not info['validation_errors']

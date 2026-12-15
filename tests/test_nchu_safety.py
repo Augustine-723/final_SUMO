@@ -13,7 +13,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from nchu_control import baseline_action
 from nchu_demand import ROOT
 from nchu_quality import QUALITY_FIELDS, quality_errors
-from nchu_safety_validation import run
+from nchu_safety_validation import run, verify_route_reference
 from nchu_scenario import network, verify_crossings
 
 
@@ -65,9 +65,24 @@ class SafetyRegressionTests(unittest.TestCase):
             result=run(ROOT/'data/nchu/regressions/ppo22-evening-1220001',out,trace=True)
             self.assertTrue(result['valid'],result['validation_errors'])
             self.assertEqual((result['vehicle_arrivals'],result['pedestrian_arrivals']),(378,112))
-            self.assertEqual(result['route_sha256'],'663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a')
+            self.assertTrue(result['route_reference']['verified'])
             self.assertEqual(verify_crossings(out),112)
             self.assertFalse(result['training_performed'])
+
+    def test_route_reference_tolerates_only_endpoint_rounding(self):
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            reference=root/'reference.xml'
+            reference.write_text('<routes><person id="p" depart="7" departPos="234.77"><walk edges="N_in c N_out" arrivalPos="4"/></person></routes>')
+            actual=root/'actual.xml'
+            actual.write_text(reference.read_text().replace('234.77','234.76'))
+            self.assertTrue(verify_route_reference(actual,reference)['verified'])
+            actual.write_text(reference.read_text().replace('234.77','234.75'))
+            self.assertTrue(verify_route_reference(actual,reference)['verified'])
+            for before,after in (('234.77','234.70'),('depart="7"','depart="8"'),('N_in c N_out','N_out c N_in')):
+                actual.write_text(reference.read_text().replace(before,after))
+                with self.assertRaisesRegex(ValueError,'Route'):
+                    verify_route_reference(actual,reference)
 
     def test_main_gap_acceptance_is_at_approach_without_removing_internal_lanes(self):
         with TemporaryDirectory() as temporary:

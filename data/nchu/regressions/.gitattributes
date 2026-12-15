@@ -1,2 +1,2 @@
 # Preserve recorded fixture bytes: actions.json contains input SHA-256 values.
-* -text
+* -text whitespace=cr-at-eol
