@@ -4,7 +4,6 @@ on:
 permissions:
   contents: read
 env:
-  SUMO_HOME: /usr/share/sumo
   MPLBACKEND: Agg
 jobs:
   train:
@@ -24,10 +23,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: ./.github/actions/setup-sumo
       - name: Install CPU training dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends sumo
           pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-training.txt
       - name: Train and reload for paired validation
@@ -50,10 +48,9 @@ jobs:
         with:
           pattern: policy-*
           path: results/phase6
+      - uses: ./.github/actions/setup-sumo
       - name: Replay baselines and verify every pairing
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends sumo
           pip install -r requirements.txt matplotlib==3.9.4
           python scripts/nchu_baselines.py --seeds 101 102 --out results/phase6/baselines.csv
           python scripts/nchu_training_report.py results/phase6

@@ -4,8 +4,6 @@ on:
 permissions:
   contents: read
   actions: read
-env:
-  SUMO_HOME: /usr/share/sumo
 jobs:
   evaluate:
     runs-on: ubuntu-24.04
@@ -26,10 +24,9 @@ jobs:
           path: models
           run-id: 45134925800
           github-token: ${{ github.token }}
+      - uses: ./.github/actions/setup-sumo
       - name: Run paired comparisons
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends sumo
           pip install 'torch==2.5.1' --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-training.txt
           python scripts/nchu_test_policies.py models ${{ matrix.scenario }} ${{ matrix.shard }} results
