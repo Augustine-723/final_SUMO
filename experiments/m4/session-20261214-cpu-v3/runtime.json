@@ -1,0 +1,43 @@
+{
+  "recorded_utc": "2026-12-14T09:28:37.042220+00:00",
+  "python": "3.11.18",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "sumo": "Eclipse SUMO sumo 1.29.0\n Build features: Windows-10.0.17763 AMD64 MSVC 19.51.36256.0 Release FMI Proj GUI FMT Intl SWIG Parquet Eigen\n Copyright (C) 2001-2026 German Aerospace Center (DLR) and others; https://sumo.dlr.de\n\nEclipse SUMO sumo 1.29.0 is part of SUMO.\nThis program and the accompanying materials\nare made available under the terms of the Eclipse Public License v2.0\nwhich accompanies this distribution, and is available at\nhttp://www.eclipse.org/legal/epl-v20.html\nThis program may also be made available under the following Secondary\nLicenses when the conditions for such availability set forth in the Eclipse\nPublic License 2.0 are satisfied: GNU General Public License, version 2\nor later which is available at\nhttps://www.gnu.org/licenses/old-licenses/gpl-2.0-standalone.html\nSPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later",
+  "packages": {
+    "torch": "2.5.1+cpu",
+    "stable-baselines3": "2.4.1",
+    "gymnasium": "0.29.1",
+    "numpy": "1.26.4",
+    "matplotlib": "3.9.4"
+  },
+  "hardware": {
+    "python": "3.11.18",
+    "torch": "2.5.1+cpu",
+    "cuda_available": false,
+    "gpu": "name, memory.total [MiB], driver_version\nNVIDIA GeForce GTX 1650, 4096 MiB, 616.92",
+    "note": "GPU inventory is not a measured GPU training speedup."
+  },
+  "tests": {
+    "full_suite_passed": 25,
+    "wall_s": 119.032,
+    "reporting_suite_passed": 5,
+    "reporting_suite_wall_s": 3.513,
+    "additional_unique_tests_after_full_suite": 1
+  },
+  "gpu_training_installed": false,
+  "gpu_speedup_measured": false,
+  "git_head": "7fe71b3f64b68c446b6609aaeb8e50833292e10d",
+  "uncommitted_changes": true,
+  "training_deadline_utc": "2026-12-14T09:45:00Z",
+  "cpu": {
+    "identifier": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "logical_processors": 12,
+    "model_name": "not collected; CIM query unavailable under current permissions"
+  },
+  "formal_training_status": "blocked_quality_failure",
+  "formal_training_process_stopped": true,
+  "completed_formal_episodes": 10,
+  "closed_utc": "2026-12-14T09:47:46.215568+00:00",
+  "diagnostic_process_stopped": true,
+  "failure_reproduced_exactly": true
+}

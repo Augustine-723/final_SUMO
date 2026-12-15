@@ -1,0 +1,9 @@
+session_id,interval_start_s,interval_end_s,crossing,from_side,to_side,count,source,notes
+,,,N,west,east,,,
+,,,N,east,west,,,
+,,,E,north,south,,,
+,,,E,south,north,,,
+,,,S,west,east,,,
+,,,S,east,west,,,
+,,,W,north,south,,,
+,,,W,south,north,,,

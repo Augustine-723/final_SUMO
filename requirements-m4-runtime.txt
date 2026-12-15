@@ -1,0 +1,4 @@
+gymnasium==0.29.1
+numpy==1.26.4
+stable-baselines3==2.4.1
+matplotlib==3.9.4

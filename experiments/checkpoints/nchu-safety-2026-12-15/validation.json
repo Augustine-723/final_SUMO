@@ -1,0 +1,58 @@
+{
+  "recorded_utc": "2026-12-15T03:37:12.694809+00:00",
+  "scope": "Steps 1-3: version alignment, deadlock fixes, common safety regression",
+  "simulator": {
+    "sumo": "Eclipse SUMO sumo 1.29.0",
+    "netconvert": "Eclipse SUMO netconvert 1.29.0"
+  },
+  "python_interfaces": {
+    "traci": "1.29.0",
+    "sumolib": "1.29.0"
+  },
+  "unittest": {
+    "passed": 34,
+    "wall_s": 257.093,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "safety_acceptance": {
+    "cases": 10,
+    "passed": 10,
+    "all_vehicle_arrivals": 378,
+    "all_pedestrian_arrivals": 112,
+    "zero_failure_fields": [
+      "collisions",
+      "vehicle_teleports",
+      "pedestrian_teleports",
+      "unfinished_vehicles",
+      "unfinished_pedestrians",
+      "jammed_pedestrians"
+    ]
+  },
+  "paired_legacy_baselines": {
+    "cases": 12,
+    "passed": 12,
+    "traffic_seeds": [
+      42,
+      43
+    ]
+  },
+  "source_files_sha256": {
+    "scripts/nchu_env.py": "c78680362ff7724e8cc61aeb4ddcbb58787180518944f312f185e0a4ba783cdd",
+    "scripts/nchu_scenario.py": "26ba3c25b44be301a55d6d31c7040155bad16b0632dbbb299d90dbc8bfe15dce",
+    "scripts/nchu_parking.py": "04c79b4210fb1186d6330dbd27fbb8fb5bb6f4442517baee7b4545ecf7a0a525",
+    "scripts/nchu_signal_plan.py": "fa72e18ec2d6f976e0b9e20e2c07c3c1b2fce339a624ccf8220103af7803959c",
+    "scripts/nchu_control.py": "479882485b7534f160a089123d606052635ddb19ef3dd94069f60236887781cb",
+    "scripts/nchu_quality.py": "20573fdba6777e356770b5aae14c233020bb53181af9cce355414f6cab68c74a",
+    "scripts/nchu_safety_validation.py": "43d3312b5695e2033fac0168ecc6507801823176c487c1136bcade474d2e73df",
+    "sumo/nchu/layout.json": "80527d278d878ef79e3951b8baab0f00e3e6ff09cf368aea8521ce873b32e49a"
+  },
+  "source_hash_note": "Raw bytes of the local Windows checkout; cross-platform equivalence uses explicit route-field comparison, not these byte hashes.",
+  "formal_traffic_training_started": false,
+  "old_v3_models_reused_for_formal_comparison": false,
+  "unit_tests_include_toy_learning": true,
+  "gpu_experiment_started": false,
+  "next_protocol": "nchu_m4_v4_approach_waiting",
+  "ci_workflow": ".github/workflows/demo.yml",
+  "ci_results": "https://github.com/Augustine-723/final_SUMO/actions?query=branch%3Afeature%2Fnchu-research-m2-m4",
+  "note": "GitHub records CI status externally per commit. This file records local checks. Acceptance is a bounded synthetic regression, not a field-safety guarantee or completed RL comparison."
+}

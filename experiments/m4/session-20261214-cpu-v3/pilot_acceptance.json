@@ -1,0 +1,9 @@
+{
+  "stage": "M4a",
+  "status": "passed",
+  "inference_and_baseline_cases": 5,
+  "common_route_sha256": "324908878b4112a126254cb313a8510a9939f86022229549782d92861c50aa0b",
+  "seconds": 2700.0,
+  "all_complete_zero_collisions_teleports": true,
+  "formal_ranking_performed": false
+}

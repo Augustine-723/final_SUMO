@@ -26,7 +26,18 @@ def apply_parking_gate(conn):
     crossing normally; a green reference never overrides a foe or pedestrian.
     """
     held = 0
-    vehicles = conn.edge.getLastStepVehicleIDs("P_in")
+    vehicles = set(conn.edge.getLastStepVehicleIDs("P_in"))
+    # setSpeed is persistent in TraCI. A final red-reference brake can carry a
+    # vehicle just beyond the approach boundary; release that override on the
+    # next tick so it clears under SUMO's ordinary yielding rules. Otherwise it
+    # remains at speed zero even after a teleport onto an outgoing road.
+    overrides = conn.__dict__.setdefault('_nchu_parking_overrides', set())
+    if overrides:
+        live = set(conn.vehicle.getIDList())
+        for vehicle in overrides - vehicles:
+            if vehicle in live:
+                conn.vehicle.setSpeed(vehicle, -1)
+        overrides.intersection_update(vehicles)
     if not vehicles:
         return held
     # At the L-shaped access, a main-road vehicle turning into the parking lot
@@ -41,6 +52,7 @@ def apply_parking_gate(conn):
             raise ValueError("Forbidden parking exit destination")
         if reference_green(conn, dest) and not entry_occupied:
             conn.vehicle.setSpeed(vehicle, -1)
+            overrides.discard(vehicle)
         else:
             lane = conn.vehicle.getLaneID(vehicle)
             remaining = conn.lane.getLength(lane) - conn.vehicle.getLanePosition(vehicle)
@@ -48,6 +60,7 @@ def apply_parking_gate(conn):
             # reference while preserving the default safe deceleration checks.
             limit = max(0.0, (remaining - 6.0) / 2.0)
             conn.vehicle.setSpeed(vehicle, limit)
+            overrides.add(vehicle)
             held += 1
     return held
 

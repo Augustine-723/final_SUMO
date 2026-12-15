@@ -1,0 +1,2 @@
+session_id,sample_id,crossing,from_side,to_side,wait_started_s,crossing_started_s,crossing_finished_s,source,notes
+,,,,,,,,,

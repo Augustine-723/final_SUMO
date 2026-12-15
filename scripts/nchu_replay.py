@@ -21,4 +21,4 @@ if __name__ == "__main__":
         parser.error("Checkpoint differs from the recorded SHA-256")
     torch.set_num_threads(1)
     model = ALGORITHMS[metadata["algorithm"]].load(checkpoint, device="cpu")
-    print(json.dumps(evaluate(model, args.counts, args.seed), indent=2))
+    print(json.dumps(evaluate(model, args.counts, args.seed, **metadata.get("env_options", {})), indent=2))

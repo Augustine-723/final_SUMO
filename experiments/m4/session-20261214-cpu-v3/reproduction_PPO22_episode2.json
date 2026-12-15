@@ -1,0 +1,528 @@
+{
+  "matched_keys": [
+    "scenario",
+    "traffic_seed",
+    "route_sha256",
+    "episode_reward",
+    "collisions",
+    "vehicle_teleports",
+    "pedestrian_teleports",
+    "vehicle_arrivals",
+    "pedestrian_arrivals",
+    "unfinished_vehicles",
+    "unfinished_pedestrians"
+  ],
+  "all_matched": true,
+  "original": {
+    "scenario": "evening",
+    "traffic_seed": 1220001,
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "episode_reward": -53457.399999900525,
+    "collisions": 1,
+    "vehicle_teleports": 17,
+    "pedestrian_teleports": 0,
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0
+  },
+  "reproduction": {
+    "scenario": "evening",
+    "traffic_seed": 1220001,
+    "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+    "episode_reward": -53457.399999900525,
+    "collisions": 1,
+    "vehicle_teleports": 17,
+    "pedestrian_teleports": 0,
+    "vehicle_arrivals": 378,
+    "pedestrian_arrivals": 112,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0
+  },
+  "trace_files": {
+    "connections.xml": {
+      "bytes": 2421
+    },
+    "cost_trace.csv": {
+      "bytes": 46794
+    },
+    "edges.xml": {
+      "bytes": 2908
+    },
+    "gate.net.xml": {
+      "bytes": 40556
+    },
+    "gate.rou.xml": {
+      "bytes": 61374
+    },
+    "layout-used.json": {
+      "bytes": 1797
+    },
+    "nodes.xml": {
+      "bytes": 430
+    },
+    "signals.tll.xml": {
+      "bytes": 657
+    },
+    "signal_trace.csv": {
+      "bytes": 1480039
+    },
+    "stats.xml": {
+      "bytes": 2385
+    },
+    "trace.xml.gz": {
+      "bytes": 2319441
+    },
+    "trips.xml": {
+      "bytes": 200403
+    }
+  },
+  "diagnostic_runner_sha256": "e601a809e2ebf482875df4bddcca4f7135b69a6400c9f11ad2490b6f2ec590ad",
+  "agents": [
+    {
+      "tag": "person",
+      "id": "pedestrian_57",
+      "depart": "197",
+      "departPos": "4",
+      "route": [
+        {
+          "edges": "N_out :gate_c0 N_in",
+          "arrivalPos": "234.77"
+        }
+      ]
+    },
+    {
+      "tag": "vehicle",
+      "id": "car_74",
+      "depart": "252",
+      "type": "car",
+      "departLane": "best",
+      "route": [
+        {
+          "edges": "N_in E_out"
+        }
+      ]
+    }
+  ],
+  "collision_connection": [
+    {
+      "from": "N_in",
+      "to": "E_out",
+      "fromLane": "2",
+      "toLane": "2",
+      "via": ":gate_4_0",
+      "tl": "gate",
+      "linkIndex": "4",
+      "dir": "l",
+      "state": "o"
+    }
+  ],
+  "positions": [
+    {
+      "time": 500.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.63",
+          "y": "56.96",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.00",
+          "pos": "0.00",
+          "edge": ":gate_w1",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 501.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.63",
+          "y": "56.96",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.00",
+          "pos": "0.00",
+          "edge": ":gate_w1",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 502.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.63",
+          "y": "56.96",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.00",
+          "pos": "0.00",
+          "edge": ":gate_w1",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 503.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.63",
+          "y": "56.96",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.00",
+          "pos": "0.00",
+          "edge": ":gate_w1",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 504.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.38",
+          "y": "56.52",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.13",
+          "pos": "0.25",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 505.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "123.14",
+          "y": "56.52",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "0.21",
+          "pos": "0.49",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 506.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "122.30",
+          "y": "56.52",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.29",
+          "pos": "1.33",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 507.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "121.08",
+          "y": "56.52",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.16",
+          "pos": "2.55",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 508.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "119.90",
+          "y": "56.30",
+          "angle": "244.13",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.13",
+          "pos": "3.73",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 509.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "118.66",
+          "y": "55.75",
+          "angle": "248.05",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.36",
+          "pos": "4.97",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 510.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "117.42",
+          "y": "55.24",
+          "angle": "251.74",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.18",
+          "pos": "6.21",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 510.8,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "116.47",
+          "y": "55.24",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.10",
+          "pos": "7.16",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 511.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "116.25",
+          "y": "55.24",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.12",
+          "pos": "7.38",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    },
+    {
+      "time": 512.0,
+      "agents": [
+        {
+          "tag": "vehicle",
+          "id": "car_74",
+          "x": "115.95",
+          "y": "55.46",
+          "angle": "184.54",
+          "type": "car",
+          "speed": "0.00",
+          "pos": "2.33",
+          "lane": ":gate_4_0",
+          "slope": "0.00"
+        },
+        {
+          "tag": "person",
+          "id": "pedestrian_57",
+          "x": "115.06",
+          "y": "55.24",
+          "angle": "270.00",
+          "type": "DEFAULT_PEDTYPE",
+          "speed": "1.35",
+          "pos": "8.57",
+          "edge": ":gate_c0",
+          "slope": "0.00"
+        }
+      ]
+    }
+  ]
+}

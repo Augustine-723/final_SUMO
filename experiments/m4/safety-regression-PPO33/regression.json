@@ -1,0 +1,63 @@
+{
+  "algorithm": "PPO",
+  "model_seed": 33,
+  "old": {
+    "scenario": "morning",
+    "traffic_seed": 1330000,
+    "route_sha256": "c2fd3e34779a0a28f31e1b19ea4ba53e54ee026883add2b3779f3a33c7b66e4b",
+    "vehicle_arrivals": 336,
+    "pedestrian_arrivals": 120,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "collisions": 1,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "emergency_braking": 2,
+    "emergency_stops": 1,
+    "safety_intervention_s": 462.6
+  },
+  "new": {
+    "scenario": "morning",
+    "traffic_seed": 1330000,
+    "route_sha256": "c2fd3e34779a0a28f31e1b19ea4ba53e54ee026883add2b3779f3a33c7b66e4b",
+    "vehicle_arrivals": 336,
+    "pedestrian_arrivals": 120,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "emergency_braking": 0,
+    "emergency_stops": 0,
+    "safety_intervention_s": 375.20000000000005
+  },
+  "note": "Same demand and initial algorithm seed; modified safety changes observations and resulting policy decisions. This is a regression check, not a final policy performance comparison.",
+  "v2_trace_audit": {
+    "violations": [],
+    "green_to_yellow_intervals": 210,
+    "minimum_green_clearance_yellow_s": 3.0,
+    "already_red_approach_nominal_yellow_intervals": 24,
+    "note": "Minimum clearance checked after actual green. A remaining nominal yellow after a completed interlock red does not represent another termination of green."
+  },
+  "v3": {
+    "scenario": "morning",
+    "traffic_seed": 1330000,
+    "route_sha256": "c2fd3e34779a0a28f31e1b19ea4ba53e54ee026883add2b3779f3a33c7b66e4b",
+    "vehicle_arrivals": 336,
+    "pedestrian_arrivals": 120,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "emergency_braking": 0,
+    "emergency_stops": 0,
+    "safety_intervention_s": 471.6
+  },
+  "v3_trace_audit": {
+    "violations": [],
+    "completed_yellow_intervals": 216,
+    "minimum_yellow_s": 3.0,
+    "red_to_yellow_transitions": 0
+  }
+}

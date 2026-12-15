@@ -1,0 +1,20 @@
+name: Set up SUMO 1.29
+description: Install the pinned simulator wheel and matching Python interfaces
+runs:
+  using: composite
+  steps:
+    - name: Install GUI system libraries
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends xvfb xauth libgl1 libglu1-mesa
+    - name: Install pinned SUMO and interfaces
+      shell: bash
+      run: |
+        python -m pip install -r requirements.txt eclipse-sumo==1.29.0
+        sumo_home=$(python -c 'import sumo; print(sumo.SUMO_HOME)')
+        echo "SUMO_HOME=$sumo_home" >> "$GITHUB_ENV"
+        echo "$sumo_home/bin" >> "$GITHUB_PATH"
+    - name: Verify simulator and interface versions
+      shell: bash
+      run: xvfb-run -a python scripts/check_environment.py --require-sumo-version 1.29.0

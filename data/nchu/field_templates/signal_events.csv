@@ -1,0 +1,9 @@
+session_id,elapsed_s,signal_id,state,source,notes
+,,veh_N,,,
+,,veh_E,,,
+,,veh_S,,,
+,,veh_W,,,
+,,ped_N,,,
+,,ped_E,,,
+,,ped_S,,,
+,,ped_W,,,

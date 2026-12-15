@@ -1,0 +1,13 @@
+counts,policy,traffic_seed,seconds,vehicle_arrivals,pedestrian_arrivals,collisions,vehicle_teleports,pedestrian_teleports,unfinished_vehicles,unfinished_pedestrians,jammed_pedestrians,emergency_braking,emergency_stops,mean_vehicle_wait_s,mean_pedestrian_wait_s
+offpeak_synthetic.csv,fixed,42,2700.0,148,36,0,0,0,0,0,0,0,0,8.897297297297301,12.799999999999976
+offpeak_synthetic.csv,actuated,42,2700.0,148,36,0,0,0,0,0,0,0,0,7.854054054054055,23.300000000000015
+morning_synthetic.csv,fixed,42,2700.0,280,120,0,0,0,0,0,0,0,0,11.697857142857142,12.421666666666654
+morning_synthetic.csv,actuated,42,2700.0,280,120,0,0,0,0,0,0,0,0,10.017857142857142,14.340000000000009
+evening_synthetic.csv,fixed,42,2700.0,308,112,0,0,0,0,0,0,0,0,10.664285714285715,12.973214285714278
+evening_synthetic.csv,actuated,42,2700.0,308,112,0,0,0,0,0,0,0,0,8.92012987012987,11.219642857142853
+offpeak_synthetic.csv,fixed,43,2700.0,148,36,0,0,0,0,0,0,0,0,12.095945945945948,14.91111111111109
+offpeak_synthetic.csv,actuated,43,2700.0,148,36,0,0,0,0,0,0,0,0,6.9135135135135135,11.033333333333347
+morning_synthetic.csv,fixed,43,2700.0,280,120,0,0,0,0,0,0,0,0,11.385714285714291,14.543333333333315
+morning_synthetic.csv,actuated,43,2700.0,280,120,0,0,0,0,0,0,0,0,8.185714285714287,12.733333333333333
+evening_synthetic.csv,fixed,43,2700.0,308,112,0,0,0,0,0,0,0,0,12.5512987012987,14.367857142857138
+evening_synthetic.csv,actuated,43,2700.0,308,112,0,0,0,0,0,0,0,0,8.655844155844152,12.964285714285712

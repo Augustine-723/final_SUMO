@@ -42,6 +42,7 @@ def load_models(root):
         if hashlib.sha256(checkpoint.read_bytes()).hexdigest() != meta["model_sha256"]:
             raise ValueError("Invalid frozen checkpoint")
         model = ALGORITHMS[meta["algorithm"]].load(checkpoint, device="cpu")
+        model._nchu_env_options = meta.get("env_options", {})
         name = meta["algorithm"] if meta["variant"] == "core" else "PPO_" + meta["variant"]
         models.append((name, meta["training_seed"], model))
     expected = {(a, s) for a in ALGORITHMS for s in CONF["models"]} | {("PPO_low_lr",11),("PPO_pedestrian",11)}
@@ -51,7 +52,7 @@ def load_models(root):
 
 
 def evaluate(model, path, seed):
-    env = GateEnv(path)
+    env = GateEnv(path, **getattr(model, "_nchu_env_options", {}))
     try:
         obs, _ = env.reset(seed=seed)
         requests = []
@@ -79,12 +80,16 @@ def main():
     torch.set_num_threads(1)
     path = profile_file(args.scenario, args.out / "inputs")
     models = load_models(args.models)
+    options = [getattr(model, "_nchu_env_options", {}) for _, _, model in models]
+    if len({json.dumps(option, sort_keys=True) for option in options}) != 1:
+        raise ValueError("Models use different observation/reward versions; evaluate separate experiments")
+    baseline_options = options[0]
     rows = []
     start = CONF["traffic_seed_first"] + 5 * args.shard
     for seed in range(start, start + 5):
         paired = []
         for method in ("fixed","actuated"):
-            info = run(path, seed, method)
+            info = run(path, seed, method, **baseline_options)
             for field in ("policy","counts"):
                 info.pop(field)
             paired.append({"scenario":args.scenario,"method":method,"model_seed":"",**info,

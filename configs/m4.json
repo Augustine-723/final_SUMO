@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "experiment": "nchu_m4_v4_approach_waiting",
+  "algorithms": ["DQN", "PPO"],
+  "training_seeds": [11, 22, 33],
+  "episodes": 30,
+  "pilot_episodes": 2,
+  "horizon_s": 2700,
+  "decision_interval_s": 5,
+  "reward_profile": "balanced_wait",
+  "observation_version": "research_v1",
+  "hidden_layers": [64, 64],
+  "train_scenarios": ["offpeak", "morning", "evening"],
+  "validation_scenarios": ["offpeak", "morning", "evening"],
+  "validation_traffic_seeds": [101, 102],
+  "validation_checkpoints": [15, 30],
+  "test_scenarios": ["offpeak", "morning", "evening", "directional", "reversal", "pedestrian_parking_peak"],
+  "test_traffic_seeds": [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020],
+  "selection_metric": "maximum mean validation balanced_wait return among complete, collision-free, teleport-free checkpoints",
+  "terminal_semantics": "finite episode horizon is terminal in the M4 training wrapper",
+  "DQN": {
+    "learning_rate": 0.0005, "gamma": 0.98, "buffer_size": 20000,
+    "learning_starts": 180, "batch_size": 64, "train_freq": 4,
+    "gradient_steps": 1, "target_update_interval": 540,
+    "exploration_fraction": 0.55, "exploration_final_eps": 0.05
+  },
+  "PPO": {
+    "learning_rate": 0.0003, "gamma": 0.98, "n_steps": 180,
+    "batch_size": 60, "n_epochs": 5, "gae_lambda": 0.95,
+    "clip_range": 0.2
+  }
+}

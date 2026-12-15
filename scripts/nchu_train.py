@@ -44,11 +44,12 @@ def schedule(config, seed, episodes):
 
 
 class TrainingTraffic(gym.Env):
-    def __init__(self, sequence, pedestrian_weight):
+    def __init__(self, sequence, pedestrian_weight, **env_options):
         self.sequence = sequence
         self.weight = pedestrian_weight
+        self.env_options = env_options
         self.index = 0
-        self.env = GateEnv(DATA / sequence[0][0])
+        self.env = GateEnv(DATA / sequence[0][0], **self.env_options)
         self.action_space = self.env.action_space
         self.observation_space = self.env.observation_space
         self.horizon = self.env.horizon
@@ -59,7 +60,7 @@ class TrainingTraffic(gym.Env):
         self.env.close()
         name, traffic_seed = self.sequence[self.index]
         self.index += 1
-        self.env = GateEnv(DATA / name)
+        self.env = GateEnv(DATA / name, **self.env_options)
         if self.env.horizon != self.horizon:
             raise ValueError("Training profiles must have the same episode duration")
         self.reward_total = 0.0
@@ -93,8 +94,8 @@ class Midpoint(BaseCallback):
         return True
 
 
-def evaluate(model, counts, seed):
-    env = GateEnv(counts)
+def evaluate(model, counts, seed, **env_options):
+    env = GateEnv(counts, **env_options)
     try:
         obs, _ = env.reset(seed=seed)
         while True:
@@ -106,19 +107,23 @@ def evaluate(model, counts, seed):
         env.close()
 
 
-def train(algorithm, seed, variant, pilot, dest):
+def train(algorithm, seed, variant, pilot, dest, reward_profile="legacy_main_queue", observation_version=None):
     conf = json.loads(CONFIG.read_text())
     config = conf[algorithm].copy()
     episodes = 3 if pilot else conf["episodes"]
     midpoint = 1 if pilot else conf["checkpoint_episode"]
     weight = 0
+    if variant == "pedestrian" and reward_profile != "legacy_main_queue":
+        raise ValueError("Legacy pedestrian wrapper cannot be stacked on balanced_wait")
     if variant == "low_lr":
         config["learning_rate"] = conf["ppo_lr_pilot"]
     elif variant == "pedestrian":
         weight = conf["ppo_pedestrian_weight"]
     torch.set_num_threads(1)
     sequence = schedule(conf, seed, episodes)
-    env = TrainingTraffic(sequence, weight)
+    env_options = {"reward_profile": reward_profile, "observation_version": observation_version}
+    env = TrainingTraffic(sequence, weight, **env_options)
+    env_options["observation_version"] = env.env.observation_version
     decisions = env.horizon // 5
     steps = episodes * decisions
     if algorithm == "PPO" and steps % config["n_steps"]:
@@ -140,10 +145,11 @@ def train(algorithm, seed, variant, pilot, dest):
     for key, tensor in model.policy.state_dict().items():
         if not torch.equal(tensor, restored.policy.state_dict()[key]):
             raise RuntimeError(f"Reloaded parameters differ at {key}")
-    validation = [evaluate(restored, DATA / name, traffic_seed) for name in conf["scenarios"]
+    validation = [evaluate(restored, DATA / name, traffic_seed, **env_options) for name in conf["scenarios"]
                   for traffic_seed in conf["validation_traffic_seeds"]]
     save_csv(dest / "validation.csv", validation)
     metadata = {"algorithm": algorithm, "variant": variant, "training_seed": seed, "steps": steps,
+                "env_options": env_options,
                 "episodes": episodes, "midpoint_step": decisions * midpoint, "pedestrian_weight": weight,
                 "policy_layers": [64, 64], "hyperparameters": config, "updates_sb3": model._n_updates,
                 "python": platform.python_version(), "versions": {p: version(p) for p in (
@@ -163,6 +169,8 @@ if __name__ == "__main__":
     parser.add_argument("--variant", choices=["core", "low_lr", "pedestrian"], default="core")
     parser.add_argument("--pilot", action="store_true", help="Three full training episodes")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--reward-profile", choices=("legacy_main_queue", "balanced_wait"), default="legacy_main_queue")
+    parser.add_argument("--observation-version", choices=("legacy_v1", "research_v1"))
     args = parser.parse_args()
     if args.algorithm != "PPO" and args.variant != "core":
         parser.error("Sensitivity runs use PPO")
@@ -172,5 +180,5 @@ if __name__ == "__main__":
     with TemporaryDirectory(dir=args.out.parent) as tmp:
         stage = Path(tmp) / "run"
         stage.mkdir()
-        train(args.algorithm, args.seed, args.variant, args.pilot, stage)
+        train(args.algorithm, args.seed, args.variant, args.pilot, stage, args.reward_profile, args.observation_version)
         os.rename(stage, args.out)

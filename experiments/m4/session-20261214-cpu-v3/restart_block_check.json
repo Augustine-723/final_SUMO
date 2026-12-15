@@ -1,0 +1,5 @@
+{
+  "status": "passed",
+  "unsafe_study_resume_rejected": true,
+  "reason": "Study has a failed training episode. Inspect evidence; fix and prepare a new experiment instead of retrying blindly."
+}
