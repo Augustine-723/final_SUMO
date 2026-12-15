@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "experiment": "nchu_m4_v3_safe_transitions",
+  "experiment": "nchu_m4_v4_approach_waiting",
   "algorithms": ["DQN", "PPO"],
   "training_seeds": [11, 22, 33],
   "episodes": 30,

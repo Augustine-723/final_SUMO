@@ -1,4 +1,5 @@
 {
+  "internal_waiting_policy": "approach",
   "lanes_per_direction": {"N": 2, "E": 1, "S": 2, "W": 1, "P": 1},
   "lane_width_m": {"N": 3.2, "E": 3.2, "S": 3.2, "W": 3.2, "P": 2.0},
   "shoulder_width_m": 1.6,

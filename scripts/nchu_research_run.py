@@ -7,6 +7,8 @@ from pathlib import Path
 import shutil
 
 from nchu_demand import ROOT
+from nchu_control import baseline_action
+from nchu_quality import quality_errors
 from nchu_env import GateEnv
 from nchu_research_metrics import COMPONENTS, PROFILES, reward_from_components
 from nchu_scenario import verify_crossings
@@ -24,26 +26,14 @@ def run(counts, out, *, controller="replay", signal_plan=None, pedestrian_plan=N
     env = GateEnv(counts, reward_profile=reward_profile, observation_version="research_v1",
                   signal_plan=signal_plan, pedestrian_plan=pedestrian_plan,
                   pedestrian_directions=pedestrian_directions, record_trace=True)
-    sources = ["nchu_env.py", "nchu_signal_plan.py", "nchu_research_metrics.py", "nchu_demand.py", "nchu_parking.py"]
+    sources = ["nchu_env.py", "nchu_signal_plan.py", "nchu_research_metrics.py", "nchu_demand.py", "nchu_parking.py", "nchu_control.py", "nchu_quality.py"]
     source_hashes = {name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest() for name in sources}
     try:
         _, metadata = env.reset(seed=seed)
         total = 0.0
         component_totals = {key: 0.0 for key in COMPONENTS}
         while True:
-            group = env.signal.phase // 4
-            if controller == "fixed":
-                switch = env.signal.elapsed >= 20
-            elif controller == "actuated":
-                demand = [sum(env.research.snapshot[a]["queue"] for a in arms) for arms in env.signal.arms]
-                for vehicle in env.conn.edge.getLastStepVehicleIDs("P_in"):
-                    if env.conn.vehicle.getSpeed(vehicle) < 0.1:
-                        destination = env.conn.vehicle.getRoute(vehicle)[-1]
-                        demand[0 if destination == "E_out" else 1] += 1
-                switch = demand[1 - group] > demand[group]
-            else:
-                switch = False
-            action = 1 - group if switch else group
+            action = baseline_action(env, controller)
             observation, reward, terminated, truncated, info = env.step(action)
             if not env.observation_space.contains(observation):
                 raise RuntimeError("Observation outside versioned research space")
@@ -63,12 +53,7 @@ def run(counts, out, *, controller="replay", signal_plan=None, pedestrian_plan=N
         for file in env.directory.iterdir():
             if file.is_file():
                 shutil.copy2(file, out / file.name)
-        errors = []
-        if info["unfinished_vehicles"] or info["unfinished_pedestrians"]:
-            errors.append("Unfinished users; completed-user averages cannot establish improvement")
-        for key in ("collisions", "vehicle_teleports", "pedestrian_teleports"):
-            if info[key]:
-                errors.append(f"{key}={info[key]}")
+        errors = quality_errors(info)
         try:
             info["verified_crossings"] = verify_crossings(out)
         except ValueError as error:

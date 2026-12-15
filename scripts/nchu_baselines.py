@@ -6,6 +6,7 @@ from pathlib import Path
 
 from nchu_demand import ARMS, ROOT
 from nchu_env import GateEnv
+from nchu_control import baseline_action
 
 # Keep the original Phase 5 cohort explicit. Additional engineering fixtures
 # (e.g. parking_layout_synthetic.csv) must not silently change that experiment.
@@ -18,13 +19,7 @@ def run(counts, seed, policy, reward_profile="legacy_main_queue", observation_ve
         obs, _ = env.reset(seed=seed)
         total_reward = 0
         while True:
-            group = env.signal.phase // 4
-            if policy == "fixed":
-                switch = env.signal.elapsed >= 20
-            else:
-                demand = [sum(env.queues[ARMS.index(a)] for a in arms) for arms in env.signal.arms]
-                switch = demand[1 - group] > demand[group]
-            action = 1 - group if switch else group
+            action = baseline_action(env, policy)
             obs, reward, terminated, truncated, info = env.step(action)
             if not env.observation_space.contains(obs):
                 raise RuntimeError("Observation outside declared space")

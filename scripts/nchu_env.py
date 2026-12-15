@@ -73,9 +73,10 @@ class GateEnv(gym.Env):
 
     def __init__(self, counts, *, reward_profile="legacy_main_queue", observation_version=None,
                  signal_plan=None, pedestrian_plan=None, pedestrian_directions=None, record_trace=False,
-                 horizon_s=None):
+                 horizon_s=None, layout=None):
         super().__init__()
         self.counts = Path(counts)
+        self.layout = layout
         self.bins = load_counts(self.counts)
         with self.counts.open(encoding="utf-8-sig", newline="") as stream:
             provenance = next(csv.DictReader(stream))
@@ -119,7 +120,7 @@ class GateEnv(gym.Env):
         self.tmp = TemporaryDirectory(prefix="nchu-env-")
         self.directory = Path(self.tmp.name)
         try:
-            network(self.directory)
+            network(self.directory, self.layout)
             net_file = self.directory / "gate.net.xml"
             route_file = self.directory / "gate.rou.xml"
             self.signal = Signal(ET.parse(net_file))
@@ -134,6 +135,7 @@ class GateEnv(gym.Env):
                          "--statistic-output", str(self.directory / "stats.xml"),
                          "--collision.action", "warn", "--collision.check-junctions", "true",
                          "--step-length", "0.2", "--no-step-log", "true"]
+            command += ["--error-log", str(self.directory / "sumo.log")]
             if self.record_trace:
                 command += ["--fcd-output", str(self.directory / "trace.xml.gz")]
             traci.start(command, label=label)
@@ -208,16 +210,13 @@ class GateEnv(gym.Env):
             if channels != self.nominal_channels:
                 self.phase_change_time = self.time
                 self.nominal_channels = channels.copy()
-            research_mode = self.observation_version == "research_v1"
             protected_walks = self.research.occupied_arms | ({a for a in ARMS if channels[f"ped_{a}"] == "green"}
                                                           if self.pedestrian_plan else set())
             actual, held = self.links.protect(requested, protected_walks,
-                                             self.research.occupied_vehicle_lanes if research_mode else (),
-                                             self.actual_state if research_mode else None)
-            if research_mode:
-                actual, transition_holds = self.safe_transitions.apply(actual, self.actual_state,
-                    self.research.occupied_vehicle_lanes)
-                held = sorted(set(held) | set(transition_holds))
+                                             self.research.occupied_vehicle_lanes, self.actual_state)
+            actual, transition_holds = self.safe_transitions.apply(actual, self.actual_state,
+                self.research.occupied_vehicle_lanes)
+            held = sorted(set(held) | set(transition_holds))
             self.requested_state = requested
             if actual != self.actual_state:
                 self.conn.trafficlight.setRedYellowGreenState("gate", actual)
@@ -300,6 +299,7 @@ class GateEnv(gym.Env):
                 "demand_basis": self.demand_basis, "demand_source": self.demand_source,
                 "replay_label": ("timing_with_safety_adjustment" if self.research.intervention_steps else "nominal_timing") if self.plan else None,
                 **self.research.summary(),
+                "jammed_pedestrians": (self.directory/'sumo.log').read_text(encoding='utf-8',errors='replace').count('is jammed'),
                 "collisions": int(stats.find("safety").get("collisions")),
                 "emergency_braking": int(stats.find("safety").get("emergencyBraking", "0")),
                 "emergency_stops": int(stats.find("safety").get("emergencyStops", "0")),

@@ -34,20 +34,31 @@ jobs:
           diff results/nchu/morning/summary.json results/nchu/gui/summary.json
       - name: Verify NCHU Gymnasium interface and transition timing
         run: python -m unittest discover -s tests
+      - name: Replay safety acceptance matrix without RL training
+        run: python scripts/nchu_safety_validation.py --suite --out results/safety-acceptance
       - name: Evaluate paired NCHU baselines
         run: |
           python scripts/nchu_baselines.py --seeds 42 43
           python - <<'PYTHON'
           import csv
+          import sys
           from pathlib import Path
+          sys.path.insert(0, "scripts")
+          from nchu_quality import QUALITY_FIELDS, quality_errors
           with Path("results/phase5/baselines.csv").open() as stream:
               rows = list(csv.DictReader(stream))
           assert len(rows) == 12
           for row in rows:
-              for key in ("unfinished_vehicles", "unfinished_pedestrians", "collisions", "vehicle_teleports"):
-                  assert int(row[key]) == 0, row
-              assert row["pedestrian_teleports"] in ("", "0"), row
+              assert not quality_errors({key: int(row[key]) for key in QUALITY_FIELDS}), row
           PYTHON
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nchu-safety-acceptance
+          path: |
+            results/safety-acceptance/acceptance.json
+            results/safety-acceptance/*/summary.json
+            results/safety-acceptance/*/sumo.log
       - uses: actions/upload-artifact@v4
         with:
           name: nchu-phase5-baselines

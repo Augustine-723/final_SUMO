@@ -17,6 +17,7 @@ from stable_baselines3 import DQN, PPO
 from stable_baselines3.common.callbacks import BaseCallback
 
 from nchu_env import GateEnv
+from nchu_quality import quality_errors
 from nchu_m4_data import atomic_json, environment_options, sha, verify
 
 
@@ -148,8 +149,7 @@ def load_checkpoint(folder, algorithm, env=None, device="cpu"):
 
 
 def quality(info):
-    return all(info.get(k, 0) == 0 for k in ("collisions", "vehicle_teleports", "pedestrian_teleports",
-                                            "unfinished_vehicles", "unfinished_pedestrians"))
+    return not quality_errors(info)
 
 
 def train_episode(root, algorithm, model_seed, deadline, *, pilot=False):

@@ -13,6 +13,7 @@ from nchu_signal_plan import SignalPlan
 SOURCE_FILES = ["scripts/nchu_env.py", "scripts/nchu_signal_plan.py", "scripts/nchu_research_metrics.py",
                 "scripts/nchu_demand.py", "scripts/nchu_parking.py", "scripts/nchu_scenario.py",
                 "scripts/nchu_m4_data.py", "scripts/nchu_m4_core.py", "scripts/nchu_m4.py",
+                "scripts/nchu_control.py", "scripts/nchu_quality.py",
                 "sumo/nchu/geometry.csv", "sumo/nchu/layout.json", "configs/m4.json"]
 
 

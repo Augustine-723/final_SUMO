@@ -9,6 +9,8 @@ import time
 import numpy as np
 
 from nchu_env import GateEnv
+from nchu_control import baseline_action
+from nchu_quality import quality_errors
 from nchu_m4_data import atomic_json, environment_options, sha, verify
 
 CONTROLLERS = ("replay", "fixed", "actuated")
@@ -33,22 +35,9 @@ def baseline_case(root, controller, scenario, seed, out, deadline):
     try:
         env.reset(seed=seed)
         while time.monotonic() < deadline:
-            group = env.signal.phase // 4
-            if controller == "fixed":
-                switch = env.signal.elapsed >= 20
-            elif controller == "actuated":
-                demand = [sum(env.research.snapshot[a]["queue"] for a in arms) for arms in env.signal.arms]
-                for vehicle in env.conn.edge.getLastStepVehicleIDs("P_in"):
-                    if env.conn.vehicle.getSpeed(vehicle) < 0.1:
-                        destination = env.conn.vehicle.getRoute(vehicle)[-1]
-                        demand[0 if destination == "E_out" else 1] += 1
-                switch = demand[1-group] > demand[group]
-            else:
-                switch = False
-            _, _, terminated, truncated, info = env.step(1-group if switch else group)
+            _, _, terminated, truncated, info = env.step(baseline_action(env, controller))
             if terminated or truncated:
-                valid = all(info[k] == 0 for k in ("collisions", "vehicle_teleports", "pedestrian_teleports",
-                                                    "unfinished_vehicles", "unfinished_pedestrians"))
+                valid = not quality_errors(info)
                 result = {**info, "scenario": scenario, "traffic_seed": seed, "controller_name": controller,
                           "valid": valid, "runner_sha256": fingerprint,
                           "contract_sha256": contract["contract_sha256"]}
@@ -83,7 +72,7 @@ def flatten(result):
         "scenario", "traffic_seed", "model_seed", "valid", "route_sha256", "seconds",
         "pedestrian_plan_sha256", "episode_reward", "vehicle_arrivals", "pedestrian_arrivals",
         "unfinished_vehicles", "unfinished_pedestrians", "collisions", "vehicle_teleports",
-        "pedestrian_teleports", "emergency_braking", "emergency_stops", "safety_intervention_s")}
+        "pedestrian_teleports", "jammed_pedestrians", "emergency_braking", "emergency_stops", "safety_intervention_s")}
     row["method"] = result.get("algorithm", result.get("controller_name"))
     for prefix, key in (("vehicle", "effective_vehicle_wait"), ("pedestrian", "roadside_pedestrian_wait")):
         for suffix in ("mean_s", "p95_s", "max_s"):

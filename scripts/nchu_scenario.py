@@ -21,6 +21,9 @@ def network(out, layout=None):
                   layout["sidewalk_width_m"], layout["crossing_width_m"]]
     if any(value <= 0 for value in dimensions) or layout["parking_shape_m"][0] != [0, 0]:
         raise ValueError("Widths must be positive and the parking shape must start at gate [0, 0]")
+    waiting_policy = layout.get('internal_waiting_policy', 'approach')
+    if waiting_policy not in ('approach', 'automatic'):
+        raise ValueError('internal_waiting_policy must be approach or automatic')
     (out / "layout-used.json").write_text(json.dumps(layout, indent=2) + "\n", encoding="utf-8")
     nodes = ET.Element("nodes")
     edges = ET.Element("edges")
@@ -82,6 +85,13 @@ def network(out, layout=None):
                     attrs["toLane"] = "1"
                 if arm == "P":
                     attrs["uncontrolled"] = "true"
+                elif waiting_policy == 'approach':
+                    # A short internal waiting segment can put the front of a
+                    # turning vehicle on the entry crossing. Gap acceptance
+                    # belongs at the approach stop line in this compact layout.
+                    # Keep internal lanes and all foe/yield relations; only
+                    # remove the intermediate waiting junction (contPos=0).
+                    attrs['contPos'] = '0'
                 ET.SubElement(crossings, "connection", attrs)
     # Turning from the car lane crosses the motorcycle shoulder. These sibling
     # movements need an explicit yielding relation, including W -> parking.
