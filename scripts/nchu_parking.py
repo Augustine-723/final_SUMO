@@ -10,6 +10,7 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 
 import traci
+from nchu_simulation_options import pedestrian_options
 
 
 def reference_green(conn, destination):
@@ -66,6 +67,7 @@ def apply_parking_gate(conn):
 
 
 def run(cmd, directory):
+    cmd = [*cmd, *pedestrian_options()]
     directory = Path(directory).resolve()
     previous = Path.cwd()
     conn = None

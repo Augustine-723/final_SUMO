@@ -1,6 +1,18 @@
 {
-  "schema_version": 1,
-  "experiment": "nchu_m4_v4_approach_waiting",
+  "schema_version": 2,
+  "protocol_version": "nchu_m6_v2",
+  "experiment": "nchu_m4_v5_smooth_walkpaths",
+  "pedestrian_walkingarea_detail": 20,
+  "simulation_step_s": 0.2,
+  "torch_threads": 1,
+  "batch_budget_minutes": 60,
+  "tuning_trials_per_algorithm": 0,
+  "required_versions": {
+    "sumo": "1.29.0", "netconvert": "1.29.0",
+    "traci": "1.29.0", "sumolib": "1.29.0",
+    "stable-baselines3": "2.4.1", "gymnasium": "0.29.1", "numpy": "1.26.4",
+    "torch_cpu": "2.5.1+cpu", "torch_cuda": "2.5.1+cu121"
+  },
   "algorithms": ["DQN", "PPO"],
   "training_seeds": [11, 22, 33],
   "episodes": 30,

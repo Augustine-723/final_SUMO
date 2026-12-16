@@ -8,10 +8,11 @@ import subprocess
 import time
 
 from nchu_m4_data import atomic_json, prepare, verify, sha
+from nchu_protocol import checked_budget
 
 
 def deadline_from_args(args):
-    seconds = args.budget_minutes * 60
+    seconds = checked_budget(args.budget_minutes)
     if args.deadline_utc:
         end = datetime.fromisoformat(args.deadline_utc.replace("Z", "+00:00"))
         if end.utcoffset() is None:
@@ -124,10 +125,10 @@ def evaluate(root, deadline, final_test=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("prepare", "train", "validate", "test", "status"))
+    parser.add_argument("command", choices=("prepare", "audit", "train", "validate", "test", "status"))
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu", help="Frozen at prepare time")
-    parser.add_argument("--budget-minutes", type=float, default=45)
+    parser.add_argument("--budget-minutes", type=float, default=60)
     parser.add_argument("--deadline-utc")
     args = parser.parse_args()
     if args.command == "prepare":
@@ -141,10 +142,21 @@ def main():
             "cuda_available": torch.cuda.is_available(), "gpu": gpu,
             "note": "GPU inventory is not a measured GPU training speedup."})
         result = {"status": "prepared", "contract_sha256": result["contract_sha256"], "root": str(args.root)}
+    elif args.command == "audit":
+        from nchu_m6_audit import audit
+        result = audit(args.root)
     elif args.command == "status":
         result = status(args.root)
     elif args.command == "train":
-        result = run_training(args.root, deadline_from_args(args))
+        from nchu_m7_lock import StudyLock
+        with StudyLock(args.root):
+            active = args.root / "active-run.json"
+            if active.exists():
+                from nchu_m7 import pid_alive
+                reservation = json.loads(active.read_text(encoding="utf-8"))
+                if reservation.get("status") == "starting" and pid_alive(reservation.get("pid")):
+                    raise RuntimeError("Background worker is starting; use nchu_m7.py status instead of direct train")
+            result = run_training(args.root, deadline_from_args(args))
     else:
         result = evaluate(args.root, deadline_from_args(args), final_test=args.command == "test")
     print(json.dumps(result, indent=2), flush=True)

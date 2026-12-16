@@ -1,0 +1,31 @@
+{
+  "before": {
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 1
+  },
+  "after_by_interpolation_points": {
+    "20": {
+      "collisions": 0,
+      "vehicle_teleports": 0,
+      "pedestrian_teleports": 0,
+      "unfinished_vehicles": 0,
+      "unfinished_pedestrians": 0,
+      "jammed_pedestrians": 0
+    },
+    "40": {
+      "collisions": 0,
+      "vehicle_teleports": 0,
+      "pedestrian_teleports": 0,
+      "unfinished_vehicles": 0,
+      "unfinished_pedestrians": 0,
+      "jammed_pedestrians": 0
+    }
+  },
+  "identical_route_sha256": "5bc64c726d6107493a878948638719924af414b2e6f9460b8e7f8884e3f26d44",
+  "fixed_requests": 540,
+  "selected_interpolation_points": 20
+}

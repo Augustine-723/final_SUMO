@@ -1,0 +1,269 @@
+{
+  "root": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v5-m7",
+  "contract_sha256": "8eb53a6a713fac5b3b4934efcaeab7dec432b62d0d6e68802544957a9ca661c1",
+  "lock_held": true,
+  "pid_alive": true,
+  "observed_status": "running_or_launching",
+  "run": {
+    "run_id": "20261216T003708Z-continuous-d690d3d8",
+    "status": "running",
+    "started_at": "2026-12-16T08:37:08.867128+08:00",
+    "contract_sha256": "8eb53a6a713fac5b3b4934efcaeab7dec432b62d0d6e68802544957a9ca661c1",
+    "execution_mode": "continuous_until_all_models_complete",
+    "budget_minutes": null,
+    "deadline_at": null,
+    "initial_progress": [
+      {
+        "category": "pilots",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 2,
+        "target": 2,
+        "status": "training_complete_pending_validation",
+        "checkpoint": "checkpoints/episode_0002",
+        "last_episode_wall_s": 83.5630000000001
+      },
+      {
+        "category": "pilots",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 2,
+        "target": 2,
+        "status": "training_complete_pending_validation",
+        "checkpoint": "checkpoints/episode_0002",
+        "last_episode_wall_s": 64.76499999999942
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 8,
+        "target": 30,
+        "status": "paused_at_previous_episode",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 65.625
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 22,
+        "episodes": 8,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 72.04700000000048
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 33,
+        "episodes": 8,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 64.51500000000124
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 8,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 55.65599999999904
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 22,
+        "episodes": 8,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 63.53100000000086
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 33,
+        "episodes": 8,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0008",
+        "last_episode_wall_s": 65.67100000000028
+      }
+    ],
+    "log": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v5-m7\\batches\\20261216T003708Z-continuous-d690d3d8\\worker.log",
+    "record": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v5-m7\\batches\\20261216T003708Z-continuous-d690d3d8\\run.json",
+    "launcher_sha256": "5106c66e1d94059eff151e9cb546be9259f682646ca3c9bd2bdd3cfb06ae3818",
+    "execution_policy": "User 2026-12-16: no batching, finish all remaining model episodes; retain checkpoint and quality gates.",
+    "pid": 8256,
+    "worker_started_at": "2026-12-16T08:37:10.827804+08:00",
+    "heartbeat_at": "2026-12-16T09:18:14.701276+08:00",
+    "progress": [
+      {
+        "category": "pilots",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 2,
+        "target": 2,
+        "status": "training_complete_pending_validation",
+        "checkpoint": "checkpoints/episode_0002",
+        "last_episode_wall_s": 83.5630000000001
+      },
+      {
+        "category": "pilots",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 2,
+        "target": 2,
+        "status": "training_complete_pending_validation",
+        "checkpoint": "checkpoints/episode_0002",
+        "last_episode_wall_s": 64.76499999999942
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 43.796000000002095
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 22,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 42.062999999994645
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 33,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 110.21800000000076
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 39.70299999999406
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 22,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 40.39100000000326
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 33,
+        "episodes": 15,
+        "target": 30,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0015",
+        "last_episode_wall_s": 66.15600000000268
+      }
+    ]
+  },
+  "progress": [
+    {
+      "category": "pilots",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 2,
+      "target": 2,
+      "status": "training_complete_pending_validation",
+      "checkpoint": "checkpoints/episode_0002",
+      "last_episode_wall_s": 83.5630000000001
+    },
+    {
+      "category": "pilots",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 2,
+      "target": 2,
+      "status": "training_complete_pending_validation",
+      "checkpoint": "checkpoints/episode_0002",
+      "last_episode_wall_s": 64.76499999999942
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 43.796000000002095
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 22,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 42.062999999994645
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 33,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 110.21800000000076
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 39.70299999999406
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 22,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 40.39100000000326
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 33,
+      "episodes": 15,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0015",
+      "last_episode_wall_s": 66.15600000000268
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Real-World Traffic Signal Optimization Using Deep Reinforcement Learning
 
+**2026-12-16 版本快照：v5／M6–M7，正式訓練保存 108／180 回合，目前因北側行人 jam 阻擋。** 完成／待完成事項、版本分支與可直接查看的 CSV／曲線見 [v5 分支說明](docs/branches/nchu-v5-m6-m7-checkpoint.md)。候選對向條帶修正尚未套用，尚未完成正式演算法比較。
+
 Windows / Conda `sumo_rl` 的中興大學路網、機車停車場及 GUI 啟動方式見 [路網更新與驗證](docs/nchu_simulation.md)。東西向每方向一條汽車車道加機車路肩，南北向每方向兩條；請由 Python GUI 入口啟用停車場跟燈與行人清空控制。
 
 目前進度與下次接續事項：[2026-12-13 路網檢查節點及 RL 比較規劃](docs/progress/2026-12-13.md)，標籤 `checkpoint/nchu-layout-2026-12-13`。
@@ -13,6 +15,16 @@ M2／M3 的獨立號誌回放、65 維研究觀測與 balanced_wait 已完成合
 [本次研究分支的範圍、驗證與已知阻擋](docs/branches/nchu-research-m2-m4.md)。
 
 2026-12-15 已處理 CI 版本、左轉等待點與停車場速度覆寫問題，並補上不需原模型的安全回歸；驗收進度見 [第 1～3 項修復紀錄](docs/progress/2026-12-15-safety-fixes.md) 與 [操作說明](docs/nchu_safety.md)。v3 模型及失敗證據保留作歷史；正式 v4 訓練尚未開始，不能視為完整演算法比較。
+
+M5 背景校正依使用者決定略過；M6 的正式實驗協定、版本守門與新 CPU v4 bundle 見 [M6 執行說明](docs/nchu_m6.md) 及 [準備節點](docs/progress/2026-12-15-m6.md)。本節點只凍結及驗證，不啟動正式訓練；下一步是 M7 的獨立 pilots 與 DQN／PPO 多種子實驗。
+
+M7 的 55 分鐘獨立背景批次與防重複啟動方式見 [M7 接續節點](docs/progress/2026-12-15-m7.md)；目前 PID、協定雜湊、日誌與模型進度見 [自動交接文件](docs/progress/2026-12-15-m7-live.md)。新執行入口改用 `scripts/nchu_m7.py start/status`，新 study 為 `results/m4/session-20261215-cpu-v4-m7`；原 M6 bundle 保留作歷史。
+
+最新接管進度：[M7 行人接點互阻修復與 v5 接續](docs/progress/2026-12-15-m7-recovery.md)。v4 失敗及 18 個完整正式回合保留作診斷；v5 使用共用 walking-area 平滑參數，改用 `results/m4/session-20261215-cpu-v5-m7`，不混用不同環境的模型。
+
+v5 第一批已於 2026-12-15 19:58 正常到期暫停，六組模型各 8／30、共 48／180 正式回合，checkpoint 已核對；下一批沿用同一目錄，見 [收尾與續跑紀錄](docs/progress/2026-12-15-m7-v5-batch1.md)。尚未完成全部 M7 或最終演算法比較。
+
+2026-12-16 使用者取消分批限制，改以 [M7 連續訓練入口](docs/progress/2026-12-16-m7-continuous.md) 接續相同 v5 study，完成剩餘 132 回合。新入口為 `nchu_m7_continuous.py`，保留 checkpoint／OS 鎖／品質門檻，實際狀態見即時交接文件。
 
 2026-12-14 研究規劃：[先 DQN／PPO 多種子、後 A2C，現場時制、觀測與獎勵設計](docs/nchu_research_plan.md)。[現場人工調查範本](data/nchu/field_templates/README.md) 的未知秒數與數量仍留白；匯入器與兩種獎勵已可使用，公平性／動態獎勵仍待後續實作。
 

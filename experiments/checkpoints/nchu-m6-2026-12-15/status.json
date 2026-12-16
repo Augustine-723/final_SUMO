@@ -1,0 +1,86 @@
+{
+  "updated_utc": "2026-12-15T08:34:39.890776+00:00",
+  "contract_sha256": "1410f1060758e2c19f9f8904fc143e17bd503e07d171b7078d11b49fd3bb7503",
+  "rows": [
+    {
+      "category": "pilots",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 0,
+      "target": 2,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "pilots",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 0,
+      "target": 2,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 22,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 33,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 22,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 33,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "last_episode_wall_s": null,
+      "checkpoint": null
+    }
+  ]
+}

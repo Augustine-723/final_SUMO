@@ -16,6 +16,7 @@ import traci.constants as tc
 from nchu_demand import ARMS, load_counts, load_directions, routes
 from nchu_scenario import network
 from nchu_parking import apply_parking_gate
+from nchu_simulation_options import WALKINGAREA_DETAIL, pedestrian_options
 from nchu_signal_plan import SignalPlan, SignalLinks, ReplaySignal, SafetyTransitions, STEP, open_trace, tick
 from nchu_research_metrics import ResearchMetrics, COMPONENTS, PROFILES, reward_from_components
 
@@ -136,6 +137,7 @@ class GateEnv(gym.Env):
                          "--collision.action", "warn", "--collision.check-junctions", "true",
                          "--step-length", "0.2", "--no-step-log", "true"]
             command += ["--error-log", str(self.directory / "sumo.log")]
+            command += pedestrian_options()
             if self.record_trace:
                 command += ["--fcd-output", str(self.directory / "trace.xml.gz")]
             traci.start(command, label=label)
@@ -291,6 +293,7 @@ class GateEnv(gym.Env):
                 "max_total_queue": self.queue_peak, "episode_reward": self.reward_total,
                 "legacy_queue_return": -self.queue_sum,
                 "reward_profile": self.reward_profile, "observation_version": self.observation_version,
+                "pedestrian_walkingarea_detail": WALKINGAREA_DETAIL,
                 "controller": "replay" if self.replay else "decision_requests",
                 "signal_plan_sha256": self.plan.sha256 if self.plan else None,
                 "pedestrian_plan_sha256": self.service_plan.sha256 if self.service_plan else None,

@@ -18,6 +18,20 @@ from nchu_scenario import network, verify_crossings
 
 
 class SafetyRegressionTests(unittest.TestCase):
+    def test_recorded_dqn11_west_crossing_opposing_pedestrians_clear_without_jam(self):
+        from nchu_simulation_options import WALKINGAREA_DETAIL, pedestrian_options
+        self.assertEqual(WALKINGAREA_DETAIL,20)
+        self.assertEqual(pedestrian_options(),['--pedestrian.striping.walkingarea-detail','20'])
+        with TemporaryDirectory() as temporary:
+            out=Path(temporary)/'recorded-dqn'
+            result=run(ROOT/'data/nchu/regressions/dqn11-evening-1110003',out,trace=True)
+            self.assertTrue(result['valid'],result['validation_errors'])
+            self.assertEqual(result['pedestrian_walkingarea_detail'],20)
+            self.assertEqual((result['vehicle_arrivals'],result['pedestrian_arrivals']),(378,112))
+            self.assertTrue(result['route_reference']['verified'])
+            self.assertEqual(verify_crossings(out),112)
+            self.assertFalse(result['training_performed'])
+
     def test_observation_choice_does_not_change_safety_physics(self):
         from nchu_env import GateEnv
         fixture=ROOT/'data/nchu/regressions/ppo22-evening-1220001'

@@ -1,0 +1,673 @@
+{
+  "protocol_version": "nchu_m6_v1",
+  "basis": "synthetic",
+  "observation": {
+    "version": "research_v1",
+    "size": 65,
+    "names": [
+      "N_queue",
+      "N_vehicles",
+      "N_max_wait",
+      "N_service_age",
+      "N_pending",
+      "E_queue",
+      "E_vehicles",
+      "E_max_wait",
+      "E_service_age",
+      "E_pending",
+      "S_queue",
+      "S_vehicles",
+      "S_max_wait",
+      "S_service_age",
+      "S_pending",
+      "W_queue",
+      "W_vehicles",
+      "W_max_wait",
+      "W_service_age",
+      "W_pending",
+      "P_queue",
+      "P_vehicles",
+      "P_max_wait",
+      "P_service_age",
+      "P_pending",
+      "ped_N_waiting",
+      "ped_N_max_wait",
+      "ped_N_occupied",
+      "ped_E_waiting",
+      "ped_E_max_wait",
+      "ped_E_occupied",
+      "ped_S_waiting",
+      "ped_S_max_wait",
+      "ped_S_occupied",
+      "ped_W_waiting",
+      "ped_W_max_wait",
+      "ped_W_occupied",
+      "veh_N_red",
+      "veh_N_yellow",
+      "veh_N_green",
+      "veh_E_red",
+      "veh_E_yellow",
+      "veh_E_green",
+      "veh_S_red",
+      "veh_S_yellow",
+      "veh_S_green",
+      "veh_W_red",
+      "veh_W_yellow",
+      "veh_W_green",
+      "ped_N_red",
+      "ped_N_clearance",
+      "ped_N_green",
+      "ped_E_red",
+      "ped_E_clearance",
+      "ped_E_green",
+      "ped_S_red",
+      "ped_S_clearance",
+      "ped_S_green",
+      "ped_W_red",
+      "ped_W_clearance",
+      "ped_W_green",
+      "nominal_stage_elapsed",
+      "episode_elapsed",
+      "vehicle_reward_weight",
+      "pedestrian_reward_weight"
+    ],
+    "dtype": "float32",
+    "clip": [
+      0,
+      1
+    ],
+    "normalization": {
+      "queue_vehicles_pending": "per-arm storage proxy from generated incoming lanes",
+      "passenger_lane_storage_m": 7.5,
+      "motorcycle_only_lane_storage_m": 3.5,
+      "waiting_service_age_and_stage_s": 120,
+      "pedestrian_queue": 20,
+      "episode_time_s": 2700
+    },
+    "limitations": "Simulation-wide detection assumption; saturated values clip at 1; not calibrated sensor capacities."
+  },
+  "actions": {
+    "0": "request EW vehicle service",
+    "1": "request NS vehicle service"
+  },
+  "control": {
+    "decision_interval_s": 5,
+    "simulation_step_s": 0.2,
+    "minimum_nominal_green_s": 10,
+    "maximum_nominal_green_s": 45,
+    "nominal_clearance_stage_s": 5,
+    "minimum_yellow_s": 3,
+    "minimum_all_red_s": 2,
+    "pedestrians": "Independent synthetic timeline; conflict and clearance interlocks may delay service.",
+    "parking": "No dedicated light; E follows EW, W/N follow NS; P->S prohibited; normal yielding retained.",
+    "waiting_policy": "approach",
+    "collision_checks": true,
+    "limitation": "Nominal green limits do not bound actual service delay under interlocks; all times are engineering assumptions."
+  },
+  "reward": {
+    "profile": "balanced_wait",
+    "formula": "-(vehicle_stopped_s + departure_delay_s + pedestrian_wait_s)",
+    "weights": {
+      "vehicle_stopped_s": 1,
+      "departure_delay_s": 1,
+      "pedestrian_wait_s": 1,
+      "actual_switches": 0,
+      "fairness_overtime": 0
+    },
+    "sample_interval_s": 0.2,
+    "stopped_speed_below_m_s": 0.1,
+    "vehicle_scope": "All inserted cars/motorcycles, including internal roads and P; pre-insertion delay counted separately.",
+    "pedestrian_scope": "Stopped time before first crossing entry; in-crossing stalls remain diagnostics.",
+    "limitations": "One vehicle-second and one person-second have equal cost; occupancy, overt fairness and adaptive weights are not modeled."
+  },
+  "quality_required_zero": [
+    "collisions",
+    "vehicle_teleports",
+    "pedestrian_teleports",
+    "unfinished_vehicles",
+    "unfinished_pedestrians",
+    "jammed_pedestrians"
+  ],
+  "budget": {
+    "decisions_per_episode": 540,
+    "episodes_per_model": 30,
+    "decisions_per_model": 16200,
+    "formal_models": 6,
+    "total_formal_decisions": 97200,
+    "pilot_episodes_per_algorithm": 2,
+    "pilots_excluded_from_formal_budget": true,
+    "max_batch_minutes": 60,
+    "tuning_trials_per_algorithm": 0
+  },
+  "training_schedule_shared_by_algorithms": {
+    "11": [
+      {
+        "episode": 1,
+        "scenario": "offpeak",
+        "traffic_seed": 1110000
+      },
+      {
+        "episode": 2,
+        "scenario": "evening",
+        "traffic_seed": 1110001
+      },
+      {
+        "episode": 3,
+        "scenario": "morning",
+        "traffic_seed": 1110002
+      },
+      {
+        "episode": 4,
+        "scenario": "evening",
+        "traffic_seed": 1110003
+      },
+      {
+        "episode": 5,
+        "scenario": "offpeak",
+        "traffic_seed": 1110004
+      },
+      {
+        "episode": 6,
+        "scenario": "morning",
+        "traffic_seed": 1110005
+      },
+      {
+        "episode": 7,
+        "scenario": "evening",
+        "traffic_seed": 1110006
+      },
+      {
+        "episode": 8,
+        "scenario": "morning",
+        "traffic_seed": 1110007
+      },
+      {
+        "episode": 9,
+        "scenario": "offpeak",
+        "traffic_seed": 1110008
+      },
+      {
+        "episode": 10,
+        "scenario": "morning",
+        "traffic_seed": 1110009
+      },
+      {
+        "episode": 11,
+        "scenario": "offpeak",
+        "traffic_seed": 1110010
+      },
+      {
+        "episode": 12,
+        "scenario": "evening",
+        "traffic_seed": 1110011
+      },
+      {
+        "episode": 13,
+        "scenario": "evening",
+        "traffic_seed": 1110012
+      },
+      {
+        "episode": 14,
+        "scenario": "morning",
+        "traffic_seed": 1110013
+      },
+      {
+        "episode": 15,
+        "scenario": "offpeak",
+        "traffic_seed": 1110014
+      },
+      {
+        "episode": 16,
+        "scenario": "evening",
+        "traffic_seed": 1110015
+      },
+      {
+        "episode": 17,
+        "scenario": "offpeak",
+        "traffic_seed": 1110016
+      },
+      {
+        "episode": 18,
+        "scenario": "morning",
+        "traffic_seed": 1110017
+      },
+      {
+        "episode": 19,
+        "scenario": "morning",
+        "traffic_seed": 1110018
+      },
+      {
+        "episode": 20,
+        "scenario": "evening",
+        "traffic_seed": 1110019
+      },
+      {
+        "episode": 21,
+        "scenario": "offpeak",
+        "traffic_seed": 1110020
+      },
+      {
+        "episode": 22,
+        "scenario": "offpeak",
+        "traffic_seed": 1110021
+      },
+      {
+        "episode": 23,
+        "scenario": "morning",
+        "traffic_seed": 1110022
+      },
+      {
+        "episode": 24,
+        "scenario": "evening",
+        "traffic_seed": 1110023
+      },
+      {
+        "episode": 25,
+        "scenario": "evening",
+        "traffic_seed": 1110024
+      },
+      {
+        "episode": 26,
+        "scenario": "offpeak",
+        "traffic_seed": 1110025
+      },
+      {
+        "episode": 27,
+        "scenario": "morning",
+        "traffic_seed": 1110026
+      },
+      {
+        "episode": 28,
+        "scenario": "morning",
+        "traffic_seed": 1110027
+      },
+      {
+        "episode": 29,
+        "scenario": "offpeak",
+        "traffic_seed": 1110028
+      },
+      {
+        "episode": 30,
+        "scenario": "evening",
+        "traffic_seed": 1110029
+      }
+    ],
+    "22": [
+      {
+        "episode": 1,
+        "scenario": "morning",
+        "traffic_seed": 1220000
+      },
+      {
+        "episode": 2,
+        "scenario": "evening",
+        "traffic_seed": 1220001
+      },
+      {
+        "episode": 3,
+        "scenario": "offpeak",
+        "traffic_seed": 1220002
+      },
+      {
+        "episode": 4,
+        "scenario": "evening",
+        "traffic_seed": 1220003
+      },
+      {
+        "episode": 5,
+        "scenario": "morning",
+        "traffic_seed": 1220004
+      },
+      {
+        "episode": 6,
+        "scenario": "offpeak",
+        "traffic_seed": 1220005
+      },
+      {
+        "episode": 7,
+        "scenario": "morning",
+        "traffic_seed": 1220006
+      },
+      {
+        "episode": 8,
+        "scenario": "evening",
+        "traffic_seed": 1220007
+      },
+      {
+        "episode": 9,
+        "scenario": "offpeak",
+        "traffic_seed": 1220008
+      },
+      {
+        "episode": 10,
+        "scenario": "offpeak",
+        "traffic_seed": 1220009
+      },
+      {
+        "episode": 11,
+        "scenario": "morning",
+        "traffic_seed": 1220010
+      },
+      {
+        "episode": 12,
+        "scenario": "evening",
+        "traffic_seed": 1220011
+      },
+      {
+        "episode": 13,
+        "scenario": "morning",
+        "traffic_seed": 1220012
+      },
+      {
+        "episode": 14,
+        "scenario": "evening",
+        "traffic_seed": 1220013
+      },
+      {
+        "episode": 15,
+        "scenario": "offpeak",
+        "traffic_seed": 1220014
+      },
+      {
+        "episode": 16,
+        "scenario": "evening",
+        "traffic_seed": 1220015
+      },
+      {
+        "episode": 17,
+        "scenario": "offpeak",
+        "traffic_seed": 1220016
+      },
+      {
+        "episode": 18,
+        "scenario": "morning",
+        "traffic_seed": 1220017
+      },
+      {
+        "episode": 19,
+        "scenario": "evening",
+        "traffic_seed": 1220018
+      },
+      {
+        "episode": 20,
+        "scenario": "offpeak",
+        "traffic_seed": 1220019
+      },
+      {
+        "episode": 21,
+        "scenario": "morning",
+        "traffic_seed": 1220020
+      },
+      {
+        "episode": 22,
+        "scenario": "offpeak",
+        "traffic_seed": 1220021
+      },
+      {
+        "episode": 23,
+        "scenario": "morning",
+        "traffic_seed": 1220022
+      },
+      {
+        "episode": 24,
+        "scenario": "evening",
+        "traffic_seed": 1220023
+      },
+      {
+        "episode": 25,
+        "scenario": "morning",
+        "traffic_seed": 1220024
+      },
+      {
+        "episode": 26,
+        "scenario": "offpeak",
+        "traffic_seed": 1220025
+      },
+      {
+        "episode": 27,
+        "scenario": "evening",
+        "traffic_seed": 1220026
+      },
+      {
+        "episode": 28,
+        "scenario": "morning",
+        "traffic_seed": 1220027
+      },
+      {
+        "episode": 29,
+        "scenario": "offpeak",
+        "traffic_seed": 1220028
+      },
+      {
+        "episode": 30,
+        "scenario": "evening",
+        "traffic_seed": 1220029
+      }
+    ],
+    "33": [
+      {
+        "episode": 1,
+        "scenario": "morning",
+        "traffic_seed": 1330000
+      },
+      {
+        "episode": 2,
+        "scenario": "offpeak",
+        "traffic_seed": 1330001
+      },
+      {
+        "episode": 3,
+        "scenario": "evening",
+        "traffic_seed": 1330002
+      },
+      {
+        "episode": 4,
+        "scenario": "morning",
+        "traffic_seed": 1330003
+      },
+      {
+        "episode": 5,
+        "scenario": "offpeak",
+        "traffic_seed": 1330004
+      },
+      {
+        "episode": 6,
+        "scenario": "evening",
+        "traffic_seed": 1330005
+      },
+      {
+        "episode": 7,
+        "scenario": "offpeak",
+        "traffic_seed": 1330006
+      },
+      {
+        "episode": 8,
+        "scenario": "evening",
+        "traffic_seed": 1330007
+      },
+      {
+        "episode": 9,
+        "scenario": "morning",
+        "traffic_seed": 1330008
+      },
+      {
+        "episode": 10,
+        "scenario": "morning",
+        "traffic_seed": 1330009
+      },
+      {
+        "episode": 11,
+        "scenario": "offpeak",
+        "traffic_seed": 1330010
+      },
+      {
+        "episode": 12,
+        "scenario": "evening",
+        "traffic_seed": 1330011
+      },
+      {
+        "episode": 13,
+        "scenario": "offpeak",
+        "traffic_seed": 1330012
+      },
+      {
+        "episode": 14,
+        "scenario": "morning",
+        "traffic_seed": 1330013
+      },
+      {
+        "episode": 15,
+        "scenario": "evening",
+        "traffic_seed": 1330014
+      },
+      {
+        "episode": 16,
+        "scenario": "offpeak",
+        "traffic_seed": 1330015
+      },
+      {
+        "episode": 17,
+        "scenario": "morning",
+        "traffic_seed": 1330016
+      },
+      {
+        "episode": 18,
+        "scenario": "evening",
+        "traffic_seed": 1330017
+      },
+      {
+        "episode": 19,
+        "scenario": "offpeak",
+        "traffic_seed": 1330018
+      },
+      {
+        "episode": 20,
+        "scenario": "evening",
+        "traffic_seed": 1330019
+      },
+      {
+        "episode": 21,
+        "scenario": "morning",
+        "traffic_seed": 1330020
+      },
+      {
+        "episode": 22,
+        "scenario": "morning",
+        "traffic_seed": 1330021
+      },
+      {
+        "episode": 23,
+        "scenario": "offpeak",
+        "traffic_seed": 1330022
+      },
+      {
+        "episode": 24,
+        "scenario": "evening",
+        "traffic_seed": 1330023
+      },
+      {
+        "episode": 25,
+        "scenario": "offpeak",
+        "traffic_seed": 1330024
+      },
+      {
+        "episode": 26,
+        "scenario": "evening",
+        "traffic_seed": 1330025
+      },
+      {
+        "episode": 27,
+        "scenario": "morning",
+        "traffic_seed": 1330026
+      },
+      {
+        "episode": 28,
+        "scenario": "offpeak",
+        "traffic_seed": 1330027
+      },
+      {
+        "episode": 29,
+        "scenario": "evening",
+        "traffic_seed": 1330028
+      },
+      {
+        "episode": 30,
+        "scenario": "morning",
+        "traffic_seed": 1330029
+      }
+    ]
+  },
+  "scenario_episodes_per_model": {
+    "offpeak": 10,
+    "evening": 10,
+    "morning": 10
+  },
+  "selection": {
+    "traffic_seeds": [
+      101,
+      102
+    ],
+    "episodes": [
+      15,
+      30
+    ],
+    "metric": "maximum mean balanced_wait return across all validation cases",
+    "tie_break": "earlier episode",
+    "invalid_checkpoint": "exclude if any validation case fails shared quality checks",
+    "final_test_may_select_or_tune": false
+  },
+  "final_test": {
+    "scenarios": [
+      "offpeak",
+      "morning",
+      "evening",
+      "directional",
+      "reversal",
+      "pedestrian_parking_peak"
+    ],
+    "traffic_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "rl_cases": 720,
+    "baseline_cases": 360,
+    "baselines": [
+      "synthetic replay",
+      "assumed fixed",
+      "queue actuated"
+    ],
+    "inference": "deterministic",
+    "pairing": "identical route hash, traffic seed, horizon and pedestrian timeline per case",
+    "field_timing_available": false
+  },
+  "resume": {
+    "boundary": "completed episode after gradient updates",
+    "partial_episode": "discard and replay from previous checkpoint",
+    "saved": [
+      "policy",
+      "optimizer",
+      "DQN replay",
+      "Python/NumPy/Torch RNG",
+      "whole-study progress schedule"
+    ],
+    "version_policy": "exact frozen runtime versions and platform; no v3 resume into v4"
+  }
+}

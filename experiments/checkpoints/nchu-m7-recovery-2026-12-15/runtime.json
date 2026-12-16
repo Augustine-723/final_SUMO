@@ -1,0 +1,17 @@
+{
+  "python": "3.11.18",
+  "platform": "Windows",
+  "machine": "AMD64",
+  "binaries": {
+    "sumo": "1.29.0",
+    "netconvert": "1.29.0"
+  },
+  "packages": {
+    "torch": "2.5.1+cpu",
+    "stable-baselines3": "2.4.1",
+    "gymnasium": "0.29.1",
+    "numpy": "1.26.4",
+    "traci": "1.29.0",
+    "sumolib": "1.29.0"
+  }
+}

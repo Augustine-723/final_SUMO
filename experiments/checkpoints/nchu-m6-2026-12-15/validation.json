@@ -1,0 +1,23 @@
+{
+  "milestone": "M6",
+  "recorded_at": "2026-12-15T16:37:46.960485+08:00",
+  "study_root": "results/m4/session-20261215-cpu-v4-m6",
+  "contract_sha256": "1410f1060758e2c19f9f8904fc143e17bd503e07d171b7078d11b49fd3bb7503",
+  "tests": {
+    "count": 38,
+    "seconds": 166.391,
+    "status": "passed",
+    "raw_log": "results/m6-unittest-final.log",
+    "log_sha256": "baab77de377b17ca18bfc42bb1edca595e1e67f38da17db1ad21d8d5d9a5aae6"
+  },
+  "audit": "passed",
+  "formal_training_started": false,
+  "pilot_training_started": false,
+  "formal_completed_episodes": 0,
+  "formal_target_episodes": 180,
+  "notes": [
+    "Local verification only; no new GitHub CI run for these uncommitted changes.",
+    "This snapshot omits generated scenario data. Use the original local study, or prepare a new study on another machine.",
+    "Tests include tiny toy-task gradient updates and recorded traffic regression, not formal v4 policy training."
+  ]
+}

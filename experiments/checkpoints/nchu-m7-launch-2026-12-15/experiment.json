@@ -1,0 +1,195 @@
+{
+  "schema_version": 2,
+  "basis": "synthetic",
+  "config": {
+    "schema_version": 2,
+    "protocol_version": "nchu_m6_v1",
+    "experiment": "nchu_m4_v4_approach_waiting",
+    "simulation_step_s": 0.2,
+    "torch_threads": 1,
+    "batch_budget_minutes": 60,
+    "tuning_trials_per_algorithm": 0,
+    "required_versions": {
+      "sumo": "1.29.0",
+      "netconvert": "1.29.0",
+      "traci": "1.29.0",
+      "sumolib": "1.29.0",
+      "stable-baselines3": "2.4.1",
+      "gymnasium": "0.29.1",
+      "numpy": "1.26.4",
+      "torch_cpu": "2.5.1+cpu",
+      "torch_cuda": "2.5.1+cu121"
+    },
+    "algorithms": [
+      "DQN",
+      "PPO"
+    ],
+    "training_seeds": [
+      11,
+      22,
+      33
+    ],
+    "episodes": 30,
+    "pilot_episodes": 2,
+    "horizon_s": 2700,
+    "decision_interval_s": 5,
+    "reward_profile": "balanced_wait",
+    "observation_version": "research_v1",
+    "hidden_layers": [
+      64,
+      64
+    ],
+    "train_scenarios": [
+      "offpeak",
+      "morning",
+      "evening"
+    ],
+    "validation_scenarios": [
+      "offpeak",
+      "morning",
+      "evening"
+    ],
+    "validation_traffic_seeds": [
+      101,
+      102
+    ],
+    "validation_checkpoints": [
+      15,
+      30
+    ],
+    "test_scenarios": [
+      "offpeak",
+      "morning",
+      "evening",
+      "directional",
+      "reversal",
+      "pedestrian_parking_peak"
+    ],
+    "test_traffic_seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020
+    ],
+    "selection_metric": "maximum mean validation balanced_wait return among complete, collision-free, teleport-free checkpoints",
+    "terminal_semantics": "finite episode horizon is terminal in the M4 training wrapper",
+    "DQN": {
+      "learning_rate": 0.0005,
+      "gamma": 0.98,
+      "buffer_size": 20000,
+      "learning_starts": 180,
+      "batch_size": 64,
+      "train_freq": 4,
+      "gradient_steps": 1,
+      "target_update_interval": 540,
+      "exploration_fraction": 0.55,
+      "exploration_final_eps": 0.05
+    },
+    "PPO": {
+      "learning_rate": 0.0003,
+      "gamma": 0.98,
+      "n_steps": 180,
+      "batch_size": 60,
+      "n_epochs": 5,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2
+    },
+    "device": "cpu"
+  },
+  "frozen_files": {
+    "protocol.json": "4bd9b76aff57e0a2eed02a85bcf24d097016f1035364b9f37db6b48640bd35e7",
+    "runtime.json": "07633abb41b1c1ee28548be8ffda069df4c1a0a355ab5f68b6349edf49535a0a"
+  },
+  "scenarios": {
+    "offpeak": {
+      "role": "train",
+      "files": {
+        "counts.csv": "4fd5d2f9146ecf68e3230e8e5d175cfe28c433699739fac3f672118e7eb70ec5",
+        "pedestrian_directions.json": "0afe8ef92be5c8a2b3c36a2539ec80ea9c4eb7fc174d0b7afbdda72fdfa7eff0",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "morning": {
+      "role": "train",
+      "files": {
+        "counts.csv": "beb970717dcbef3485b0013758e91aa4ac763c3e6c56d2a5fa9f5458e38d4742",
+        "pedestrian_directions.json": "119b35b7f4864c7e43b0821d646f601de0f6130e6c718fb435e35ca1481e3f1c",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "evening": {
+      "role": "train",
+      "files": {
+        "counts.csv": "32938b766ba1eb9589065becb4c5dac5d3780b66131570a795d436d0c22274d7",
+        "pedestrian_directions.json": "89a25668f5f7cccef3ee1737d06632640269d32d89c9a290eb3a5e92e3826460",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "directional": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "6f56aeb75bca0fd35aa9c56568311446ba1cb51aea11d84e23ece7d4a7c2aabc",
+        "pedestrian_directions.json": "63605b796f0e1530709c0137c201c96ed5ec7de98b242698d44443b793de25e8",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "reversal": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "04b95deef7b46430be87f8f5689d532f7c709545abb17ff2d929e02e9b4a5731",
+        "pedestrian_directions.json": "63605b796f0e1530709c0137c201c96ed5ec7de98b242698d44443b793de25e8",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    },
+    "pedestrian_parking_peak": {
+      "role": "held_out_load",
+      "files": {
+        "counts.csv": "94109d619d68ceafb7d89fb5f49a0afb66e7bd9e3c59784da174b7bdc90afd71",
+        "pedestrian_directions.json": "e279dfa0422b758926143af6a14da1983f9fbe9c1648a220724fb81018f1b6bf",
+        "signal_plan.json": "b3f07e84910c7012e9408f1be013a89ba8a222733a8ff86036e35fc1e56f9866"
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/nchu_env.py": "c78680362ff7724e8cc61aeb4ddcbb58787180518944f312f185e0a4ba783cdd",
+    "scripts/nchu_signal_plan.py": "fa72e18ec2d6f976e0b9e20e2c07c3c1b2fce339a624ccf8220103af7803959c",
+    "scripts/nchu_research_metrics.py": "fa3e337be05fb82f0b686669c4d7fd9faa6407869cfc1cc68683fc82b1344686",
+    "scripts/nchu_demand.py": "d6c7e174410ff36dd54708111f88d43d4cd19ea657e7e29239bd1a1bb8deb8e0",
+    "scripts/nchu_parking.py": "04c79b4210fb1186d6330dbd27fbb8fb5bb6f4442517baee7b4545ecf7a0a525",
+    "scripts/nchu_scenario.py": "26ba3c25b44be301a55d6d31c7040155bad16b0632dbbb299d90dbc8bfe15dce",
+    "scripts/nchu_m4_data.py": "3be789a4b870c26caac66fa745874029e9b7004e6bb3fac79dc29692edfc29f7",
+    "scripts/nchu_m4_core.py": "e1c8a1208be8c070420cee05960e52a4e82e4f9b3b08d2ab5935ec47f8d86161",
+    "scripts/nchu_m4.py": "fd6750bbaa0ceb91e3776695612ee2bd71b93ac14e64ecda61113af533b9f688",
+    "scripts/nchu_control.py": "479882485b7534f160a089123d606052635ddb19ef3dd94069f60236887781cb",
+    "scripts/nchu_quality.py": "20573fdba6777e356770b5aae14c233020bb53181af9cce355414f6cab68c74a",
+    "scripts/nchu_m7.py": "102fd1bb01eea1c79210f7c317a25f6a1ea362f08377f61757b188dfd9152f77",
+    "scripts/nchu_m7_lock.py": "251c1292ac819b59f439817d1ab32dc9b93963b4650d775de4dfe96d081d33ee",
+    "scripts/nchu_protocol.py": "e9a6ae796e22ecdad8f956a5c299eaba6adc12da2735e1d14025cfdf6ffdab57",
+    "scripts/nchu_m6_audit.py": "8c797b280d1120c1dce708a05166d214d5e76f48e7d117e8b0639e1217102a82",
+    "scripts/nchu_synthetic_research.py": "439781df865b58060cdb90ff2113df50d8f46b04debe09266e9b1e1bbbb6693e",
+    "scripts/nchu_m4_results.py": "85d7c541fd6799620914392ecf43b487b39cac211c142d81072e9714053ec956",
+    "requirements-m4-runtime.txt": "6637c57abd693447c4d80d38b72f73498992ac9ddfcddca9463c1f7253a0beae",
+    "requirements-m4-cpu.txt": "f4e94948d13cb74f7c090707b2ecc80f92957284eb7dcee5abe51358ff048a51",
+    "requirements-m4-gpu.txt": "485495cc3416d3f16ce6216ea0dfceb5ede06701d8d0f5fb0e1532298586c49f",
+    "sumo/nchu/geometry.csv": "a163b02c16a691fbcf1229bd65894d35c68c8db16d09bd5450c9ee08d493a0ff",
+    "sumo/nchu/layout.json": "80527d278d878ef79e3951b8baab0f00e3e6ff09cf368aea8521ce873b32e49a",
+    "configs/m4.json": "ac7f12b73c8b9c6a576dd4edfbf49a994bd858c0fcec6b2f3907aefafc4b0db6"
+  },
+  "contract_sha256": "bef829127d72678108f2f424056bde1b286ca42704384b1c5c0667de457b01fc"
+}

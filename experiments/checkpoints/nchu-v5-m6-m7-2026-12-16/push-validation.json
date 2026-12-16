@@ -1,0 +1,11 @@
+{
+  "local_tests": {
+    "count": 45,
+    "wall_s": 222.157,
+    "exit_code": 0,
+    "log_sha256": "911d3e27caa348435c178df094e7a7f80ba9df3b8f7c4f7151ac2176cc042ffd"
+  },
+  "staged_diff_check": "passed",
+  "remote_ci": "Check GitHub Actions for the pushed commit; not inferred from local tests",
+  "known_training_blocker": "DQN-11 episode 19 pedestrian jam, 108/180 saved; not fixed by this checkpoint"
+}

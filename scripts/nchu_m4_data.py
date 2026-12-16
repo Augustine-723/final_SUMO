@@ -9,11 +9,16 @@ from tempfile import TemporaryDirectory
 from nchu_demand import ARMS, FIELDS, ROOT, load_counts
 from nchu_synthetic_research import create
 from nchu_signal_plan import SignalPlan
+from nchu_protocol import protocol, validate_config, runtime_snapshot, check_runtime
 
 SOURCE_FILES = ["scripts/nchu_env.py", "scripts/nchu_signal_plan.py", "scripts/nchu_research_metrics.py",
                 "scripts/nchu_demand.py", "scripts/nchu_parking.py", "scripts/nchu_scenario.py",
                 "scripts/nchu_m4_data.py", "scripts/nchu_m4_core.py", "scripts/nchu_m4.py",
                 "scripts/nchu_control.py", "scripts/nchu_quality.py",
+                "scripts/nchu_m7.py", "scripts/nchu_m7_lock.py",
+                "scripts/nchu_simulation_options.py",
+                "scripts/nchu_protocol.py", "scripts/nchu_m6_audit.py", "scripts/nchu_synthetic_research.py", "scripts/nchu_m4_results.py",
+                "requirements-m4-runtime.txt", "requirements-m4-cpu.txt", "requirements-m4-gpu.txt",
                 "sumo/nchu/geometry.csv", "sumo/nchu/layout.json", "configs/m4.json"]
 
 
@@ -32,11 +37,16 @@ def prepare(root, device="cpu"):
     root = Path(root)
     if root.exists() and any(root.iterdir()):
         raise ValueError("Use an empty experiment directory; frozen studies are never overwritten")
-    root.mkdir(parents=True, exist_ok=True)
     config = json.loads((ROOT / "configs/m4.json").read_text())
     if device not in ("cpu", "cuda"):
         raise ValueError("Device must be cpu or cuda")
     config["device"] = device
+    validate_config(config)
+    runtime = runtime_snapshot()
+    check_runtime(config, runtime)
+    root.mkdir(parents=True, exist_ok=True)
+    atomic_json(root / "protocol.json", protocol(config))
+    atomic_json(root / "runtime.json", runtime)
     profiles = {
         "offpeak": ([[18, 20, 8, 20], [22, 24, 12, 24]], [4, 5], [2, 2]),
         "morning": ([[42, 38, 12, 40], [46, 42, 16, 44]], [12, 18], [4, 4]),
@@ -90,7 +100,8 @@ def prepare(root, device="cpu"):
         scenarios[name] = {"role": "train" if name in config["train_scenarios"] else "held_out_load",
                            "files": {f: sha(folder / f) for f in ("counts.csv", "pedestrian_directions.json", "signal_plan.json")}}
     sources = {name: sha(ROOT / name) for name in SOURCE_FILES}
-    contract = {"schema_version": 1, "basis": "synthetic", "config": config,
+    contract = {"schema_version": 2, "basis": "synthetic", "config": config,
+                "frozen_files": {f: sha(root / f) for f in ("protocol.json", "runtime.json")},
                 "scenarios": scenarios, "source_sha256": sources}
     contract["contract_sha256"] = hashlib.sha256(json.dumps(contract, sort_keys=True).encode()).hexdigest()
     atomic_json(root / "experiment.json", contract)
@@ -104,6 +115,10 @@ def verify(root):
     body = {k: v for k, v in contract.items() if k != "contract_sha256"}
     if hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest() != expected:
         raise ValueError("Experiment contract changed")
+    validate_config(contract["config"])
+    for file, digest in contract["frozen_files"].items():
+        if sha(root / file) != digest:
+            raise ValueError(f"Frozen protocol/runtime changed: {file}")
     for file, digest in contract["source_sha256"].items():
         if sha(ROOT / file) != digest:
             raise ValueError(f"Frozen source changed: {file}. Prepare a new experiment; do not mix versions.")
@@ -114,9 +129,17 @@ def verify(root):
     return contract
 
 
+def verify_runtime(root, contract=None):
+    contract = contract or verify(root)
+    frozen = json.loads((Path(root) / "runtime.json").read_text(encoding="utf-8"))
+    check_runtime(contract["config"], runtime_snapshot(), frozen)
+    return frozen
+
+
 def environment_options(root, scenario):
     folder = Path(root) / "data" / scenario
     config = json.loads((Path(root) / "experiment.json").read_text(encoding="utf-8"))["config"]
     return folder / "counts.csv", {"reward_profile": config["reward_profile"], "observation_version": config["observation_version"],
+                                   "horizon_s": config["horizon_s"],
                                    "pedestrian_plan": folder / "signal_plan.json",
                                    "pedestrian_directions": folder / "pedestrian_directions.json"}

@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-15T18:11:20.270788+08:00",
+  "milestone": "M7 launch only; training still running",
+  "contract_sha256": "bef829127d72678108f2f424056bde1b286ca42704384b1c5c0667de457b01fc",
+  "tests": {
+    "count": 41,
+    "wall_s": 165.142,
+    "status": "passed",
+    "exit_code": 0,
+    "log_sha256": "bf4603724a90ed4fb35f0845415e83786bfc78626b79be54c1e00b7b9164ee4e",
+    "raw_log": "results\\m7-unittest.log"
+  },
+  "detached_worker_alive_after_launcher_exit": true,
+  "duplicate_start_rejected_exit_code": 2,
+  "os_lock_held": true,
+  "budget_minutes": 55,
+  "notes": [
+    "Launch-time snapshot, not current runtime status or proof of completed training.",
+    "No new GitHub CI run or push this turn.",
+    "Read nchu_m7.py status and docs/progress/2026-12-15-m7-live.md for live state."
+  ]
+}

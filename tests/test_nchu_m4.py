@@ -28,6 +28,49 @@ class Toy(gym.Env):
 
 @unittest.skipUnless(importlib.util.find_spec("stable_baselines3"), "Optional M4 training dependencies not installed")
 class M4Tests(unittest.TestCase):
+    def test_failure_capture_preserves_model_free_replay_after_temp_cleanup(self):
+        import json
+        import shutil
+        import time
+        from types import SimpleNamespace
+        from nchu_m4_core import archive_failure, Traffic
+        from nchu_quality import QUALITY_FIELDS
+        from nchu_m4_data import sha
+        fixture=Path(__file__).resolve().parents[1]/'data/nchu/regressions/dqn11-evening-1110003'
+        with TemporaryDirectory() as temporary:
+            base=Path(temporary)
+            inputs=base/'model/inputs'
+            shutil.copytree(fixture,inputs/'data/evening')
+            episode=base/'sumo-temp'
+            episode.mkdir()
+            shutil.copy2(fixture/'reference.rou.xml',episode/'gate.rou.xml')
+            (episode/'sumo.log').write_text('one jam warning')
+            requests=json.loads((fixture/'actions.json').read_text())['actions']
+            relative=archive_failure(inputs,episode,'evening',1110003,4,requests,{'seconds':2700,'jammed_pedestrians':1})
+            shutil.rmtree(episode)
+            out=inputs.parent/relative
+            record=json.loads((out/'actions.json').read_text())
+            self.assertEqual(record['actions'],requests)
+            self.assertEqual(record['traffic_seed'],1110003)
+            self.assertTrue(all(sha(out/name)==digest for name,digest in record['input_sha256'].items()))
+            self.assertEqual(sha(out/'reference.rou.xml'),sha(fixture/'reference.rou.xml'))
+            self.assertEqual((out/'sumo.log').read_text(),'one jam warning')
+            # Exercise the wrapper hook before a VecEnv can auto-reset/clean it.
+            episode.mkdir()
+            shutil.copy2(fixture/'reference.rou.xml',episode/'gate.rou.xml')
+            info={**{field:0 for field in QUALITY_FIELDS},'seconds':2700,'jammed_pedestrians':1}
+            traffic=object.__new__(Traffic)
+            traffic.root,traffic.scenario,traffic.traffic_seed=inputs,'evening',1110003
+            traffic.completed,traffic.history,traffic.requests,traffic.started=3,[],requests[:-1],time.monotonic()
+            traffic.env=SimpleNamespace(directory=episode,step=lambda action:(np.zeros(65),-1,False,True,info))
+            _,_,terminated,truncated,result=traffic.step(requests[-1])
+            self.assertTrue(terminated)
+            self.assertFalse(truncated)
+            self.assertEqual(traffic.completed,4)
+            self.assertEqual(traffic.history[0]['episode'],4)
+            captured=inputs.parent/result['failure_evidence']
+            self.assertEqual(json.loads((captured/'actions.json').read_text())['actions'],requests)
+
     def test_episode_checkpoint_resume_preserves_dqn_and_ppo_updates(self):
         import torch
         from nchu_m4_core import ALGORITHMS, load_checkpoint, save_checkpoint

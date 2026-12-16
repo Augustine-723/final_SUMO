@@ -1,0 +1,185 @@
+{
+  "root": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v4-m7",
+  "contract_sha256": "bef829127d72678108f2f424056bde1b286ca42704384b1c5c0667de457b01fc",
+  "lock_held": true,
+  "pid_alive": true,
+  "observed_status": "running_or_launching",
+  "run": {
+    "run_id": "20261215T100926Z-43b77d35",
+    "pid": 17740,
+    "status": "running",
+    "started_at": "2026-12-15T18:09:26.992194+08:00",
+    "contract_sha256": "bef829127d72678108f2f424056bde1b286ca42704384b1c5c0667de457b01fc",
+    "budget_minutes": 55,
+    "log": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v4-m7\\batches\\20261215T100926Z-43b77d35\\worker.log",
+    "record": "C:\\master\\DRL_course\\final_project\\final_SUMO\\results\\m4\\session-20261215-cpu-v4-m7\\batches\\20261215T100926Z-43b77d35\\run.json",
+    "launcher_sha256": "102fd1bb01eea1c79210f7c317a25f6a1ea362f08377f61757b188dfd9152f77",
+    "worker_started_at": "2026-12-15T18:09:27.439710+08:00",
+    "deadline_at": "2026-12-15T19:04:27.439710+08:00",
+    "heartbeat_at": "2026-12-15T18:11:14.114228+08:00",
+    "progress": [
+      {
+        "category": "pilots",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 1,
+        "target": 2,
+        "status": "checkpointed",
+        "checkpoint": "checkpoints/episode_0001",
+        "last_episode_wall_s": 45.28099999999995
+      },
+      {
+        "category": "pilots",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 0,
+        "target": 2,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 11,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 22,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "DQN",
+        "seed": 33,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 11,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 22,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      },
+      {
+        "category": "models",
+        "algorithm": "PPO",
+        "seed": 33,
+        "episodes": 0,
+        "target": 30,
+        "status": "not_started",
+        "checkpoint": null,
+        "last_episode_wall_s": null
+      }
+    ]
+  },
+  "progress": [
+    {
+      "category": "pilots",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 1,
+      "target": 2,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0001",
+      "last_episode_wall_s": 45.28099999999995
+    },
+    {
+      "category": "pilots",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 0,
+      "target": 2,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 22,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "DQN",
+      "seed": 33,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 22,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    },
+    {
+      "category": "models",
+      "algorithm": "PPO",
+      "seed": 33,
+      "episodes": 0,
+      "target": 30,
+      "status": "not_started",
+      "checkpoint": null,
+      "last_episode_wall_s": null
+    }
+  ]
+}

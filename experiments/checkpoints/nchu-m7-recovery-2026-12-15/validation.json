@@ -1,0 +1,20 @@
+{
+  "recorded_at": "2026-12-15T19:02:47.782934+08:00",
+  "contract_sha256": "8eb53a6a713fac5b3b4934efcaeab7dec432b62d0d6e68802544957a9ca661c1",
+  "tests": {
+    "count": 43,
+    "wall_s": 255.935,
+    "exit_code": 0,
+    "log_sha256": "4089076dd786f506083d63a6c71e8bbb588047696de63837f166b1bcf9ef249c"
+  },
+  "safety_matrix_cases_passed": 10,
+  "legacy_baseline_cases_passed": 12,
+  "dqn11_fixed_action_regression": "passed; unchanged synthetic traffic and requests; zero all quality fields",
+  "old_v4_formal_episodes_retained_for_diagnosis": 18,
+  "v4_resume_into_v5_allowed": false,
+  "automatic_failure_evidence_capture": "tested before VecEnv reset and after temporary directory cleanup",
+  "notes": [
+    "Local acceptance only; no new GitHub CI run/push.",
+    "This snapshot omits generated study data and models."
+  ]
+}

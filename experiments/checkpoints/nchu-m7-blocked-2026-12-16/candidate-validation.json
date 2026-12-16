@@ -1,0 +1,48 @@
+{
+  "status": "diagnostic candidate only; not applied to frozen v5",
+  "parameter": "pedestrian.striping.reserve-oncoming.junctions",
+  "old": 0.34,
+  "candidate": 0.5,
+  "quality_thresholds_changed": false,
+  "cases": {
+    "new_north": {
+      "traffic_seed": 1110018,
+      "route_sha256": "f84cfef9d5493334facb4ee44a1e9d9ffe74fac43b28665a92bb4534caf52fc5",
+      "vehicle_arrivals": 336,
+      "pedestrian_arrivals": 120,
+      "collisions": 0,
+      "vehicle_teleports": 0,
+      "pedestrian_teleports": 0,
+      "unfinished_vehicles": 0,
+      "unfinished_pedestrians": 0,
+      "jammed_pedestrians": 0
+    },
+    "old_west": {
+      "traffic_seed": 1110003,
+      "route_sha256": "5bc64c726d6107493a878948638719924af414b2e6f9460b8e7f8884e3f26d44",
+      "vehicle_arrivals": 378,
+      "pedestrian_arrivals": 112,
+      "collisions": 0,
+      "vehicle_teleports": 0,
+      "pedestrian_teleports": 0,
+      "unfinished_vehicles": 0,
+      "unfinished_pedestrians": 0,
+      "jammed_pedestrians": 0
+    },
+    "old_ppo": {
+      "traffic_seed": 1220001,
+      "route_sha256": "663da6ac20436cc67e646542e50d53bf1272428ebb34748ede19dbdd3798033a",
+      "vehicle_arrivals": 378,
+      "pedestrian_arrivals": 112,
+      "collisions": 0,
+      "vehicle_teleports": 0,
+      "pedestrian_teleports": 0,
+      "unfinished_vehicles": 0,
+      "unfinished_pedestrians": 0,
+      "jammed_pedestrians": 0
+    }
+  },
+  "saved_v5_formal_episodes": 108,
+  "remaining_v5_episodes": 72,
+  "decision_pending": "v6 environment and retrain versus new quality-only contract preserving v5 physics"
+}

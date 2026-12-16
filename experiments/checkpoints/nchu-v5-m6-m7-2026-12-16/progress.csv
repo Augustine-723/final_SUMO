@@ -1,0 +1,9 @@
+category,algorithm,seed,episodes,status
+pilots,DQN,11,2,training_complete_pending_validation
+pilots,PPO,11,2,training_complete_pending_validation
+models,DQN,11,18,failed_quality_check
+models,DQN,22,18,checkpointed
+models,DQN,33,18,checkpointed
+models,PPO,11,18,checkpointed
+models,PPO,22,18,checkpointed
+models,PPO,33,18,checkpointed

@@ -18,7 +18,8 @@ from stable_baselines3.common.callbacks import BaseCallback
 
 from nchu_env import GateEnv
 from nchu_quality import quality_errors
-from nchu_m4_data import atomic_json, environment_options, sha, verify
+from nchu_m4_data import atomic_json, environment_options, sha, verify, verify_runtime
+from nchu_protocol import schedule
 
 
 class FixedBudgetProgress:
@@ -39,16 +40,6 @@ class M4PPO(FixedBudgetProgress, PPO):
 ALGORITHMS = {"DQN": M4DQN, "PPO": M4PPO}
 
 
-def schedule(config, model_seed, episodes):
-    rng, sequence = random.Random(model_seed), []
-    while len(sequence) <= episodes:
-        names = config["train_scenarios"].copy()
-        rng.shuffle(names)
-        for name in names:
-            sequence.append((name, 1_000_000 + model_seed*10000 + len(sequence)))
-    return sequence
-
-
 class Traffic(gym.Env):
     def __init__(self, root, config, model_seed, completed=0, target_episodes=None):
         super().__init__()
@@ -65,6 +56,7 @@ class Traffic(gym.Env):
         if self.env:
             self.env.close()
         self.scenario, self.traffic_seed = self.sequence[self.completed]
+        self.requests = []
         counts, kwargs = environment_options(self.root, self.scenario)
         self.env = GateEnv(counts, **kwargs)
         self.started = time.monotonic()
@@ -72,9 +64,13 @@ class Traffic(gym.Env):
         return observation, info
 
     def step(self, action):
+        self.requests.append(int(action))
         obs, reward, terminated, truncated, info = self.env.step(int(action))
         done = terminated or truncated
         if done:
+            if not quality(info):
+                info['failure_evidence'] = archive_failure(self.root, self.env.directory,
+                    self.scenario, self.traffic_seed, self.completed + 1, self.requests, info)
             self.completed += 1
             self.history.append({"episode": self.completed, "scenario": self.scenario,
                                  "traffic_seed": self.traffic_seed, "wall_s": time.monotonic()-self.started, **info})
@@ -152,11 +148,32 @@ def quality(info):
     return not quality_errors(info)
 
 
+def archive_failure(inputs, directory, scenario, seed, episode, requests, info):
+    """Save a model-free replay before SB3 resets/cleans the finished environment."""
+    inputs, directory = Path(inputs), Path(directory)
+    relative = Path('failures') / f'episode_{episode:04}_{uuid4().hex[:8]}'
+    out = inputs.parent / relative
+    out.mkdir(parents=True, exist_ok=False)
+    for name in ('counts.csv', 'pedestrian_directions.json', 'signal_plan.json'):
+        shutil.copy2(inputs / 'data' / scenario / name, out / name)
+    for name in ('gate.net.xml', 'gate.rou.xml', 'sumo.log', 'trips.xml', 'stats.xml'):
+        if (directory / name).exists():
+            shutil.copy2(directory / name, out / name)
+    shutil.copy2(directory / 'gate.rou.xml', out / 'reference.rou.xml')
+    atomic_json(out / 'actions.json', {'traffic_seed': seed, 'horizon_s': info['seconds'],
+        'decision_interval_s': 5, 'actions': list(requests),
+        'source': 'automatic quality-failure capture; synthetic M7 study',
+        'input_sha256': {name: sha(out / name) for name in ('counts.csv', 'pedestrian_directions.json', 'signal_plan.json')}})
+    atomic_json(out / 'summary.json', info)
+    return relative.as_posix()
+
+
 def train_episode(root, algorithm, model_seed, deadline, *, pilot=False):
     root = Path(root)
     contract = verify(root)
+    verify_runtime(root, contract)
     conf = contract["config"]
-    torch.set_num_threads(1)
+    torch.set_num_threads(conf["torch_threads"])
     device = conf.get("device", "cpu")
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA PyTorch is unavailable. See requirements-m4-gpu.txt; CPU is not silently substituted.")
@@ -190,6 +207,9 @@ def train_episode(root, algorithm, model_seed, deadline, *, pilot=False):
     if not inputs.exists():
         shutil.copytree(root / "data", inputs / "data")
         shutil.copy2(root / "experiment.json", inputs / "experiment.json")
+        for file in ("protocol.json", "runtime.json"):
+            shutil.copy2(root / file, inputs / file)
+    verify(inputs)
     completed = state["completed_episodes"]
     env = Traffic(inputs, conf, model_seed, completed, target)
     decisions = conf["horizon_s"] // conf["decision_interval_s"]
@@ -222,6 +242,7 @@ def train_episode(root, algorithm, model_seed, deadline, *, pilot=False):
             raise RuntimeError(f"Unsafe or incomplete training episode: {algorithm}/{model_seed}")
         checkpoint = f"checkpoints/episode_{completed+1:04}"
         meta = {"algorithm": algorithm, "model_seed": model_seed, "episode": completed+1,
+                "protocol_version": conf["protocol_version"],
                 "target_episodes": target, "contract_sha256": contract["contract_sha256"],
                 "device": device, "observation_version": conf["observation_version"],
                 "observation_size": 65, "reward_profile": conf["reward_profile"],
@@ -254,6 +275,7 @@ def train_episode(root, algorithm, model_seed, deadline, *, pilot=False):
 def evaluate_episode(root, checkpoint, algorithm, scenario, traffic_seed, out, deadline):
     out = Path(out)
     contract = verify(root)
+    verify_runtime(root, contract)
     if (out / "result.json").exists():
         result = json.loads((out / "result.json").read_text())
         if (result["checkpoint_sha256"] != sha(Path(checkpoint) / "model.zip") or result["scenario"] != scenario

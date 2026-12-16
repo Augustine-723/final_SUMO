@@ -11,13 +11,15 @@ import numpy as np
 from nchu_env import GateEnv
 from nchu_control import baseline_action
 from nchu_quality import quality_errors
-from nchu_m4_data import atomic_json, environment_options, sha, verify
+from nchu_m4_data import atomic_json, environment_options, sha, verify, verify_runtime
+from nchu_protocol import checked_budget
 
 CONTROLLERS = ("replay", "fixed", "actuated")
 
 
 def baseline_case(root, controller, scenario, seed, out, deadline):
     contract = verify(root)
+    verify_runtime(root, contract)
     fingerprint = sha(__file__)
     out = Path(out)
     if (out / "result.json").exists():
@@ -215,5 +217,5 @@ if __name__ == "__main__":
     if args.command == "report":
         result = report(args.root, args.out or args.root / "report")
     else:
-        result = baselines(args.root, time.monotonic()+max(0, args.budget_minutes*60), args.stage)
+        result = baselines(args.root, time.monotonic()+checked_budget(args.budget_minutes), args.stage)
     print(json.dumps(result, indent=2))

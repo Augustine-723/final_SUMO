@@ -1,0 +1,50 @@
+[
+  {
+    "start": 0,
+    "arm": "N",
+    "forward": 6,
+    "reverse": 6
+  },
+  {
+    "start": 0,
+    "arm": "E",
+    "forward": 6,
+    "reverse": 6
+  },
+  {
+    "start": 0,
+    "arm": "S",
+    "forward": 6,
+    "reverse": 6
+  },
+  {
+    "start": 0,
+    "arm": "W",
+    "forward": 6,
+    "reverse": 6
+  },
+  {
+    "start": 900,
+    "arm": "N",
+    "forward": 9,
+    "reverse": 9
+  },
+  {
+    "start": 900,
+    "arm": "E",
+    "forward": 9,
+    "reverse": 9
+  },
+  {
+    "start": 900,
+    "arm": "S",
+    "forward": 9,
+    "reverse": 9
+  },
+  {
+    "start": 900,
+    "arm": "W",
+    "forward": 9,
+    "reverse": 9
+  }
+]

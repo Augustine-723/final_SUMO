@@ -1,0 +1,151 @@
+{
+  "episode": 4,
+  "scenario": "evening",
+  "traffic_seed": 1110003,
+  "wall_s": 62.53100000000086,
+  "step_reward_components": {
+    "legacy_queue_s": 0.0,
+    "vehicle_stopped_s": 0.0,
+    "departure_delay_s": 0.0,
+    "pedestrian_wait_s": 0.0,
+    "actual_switches": 1.0
+  },
+  "action_ignored_for_replay": false,
+  "route_sha256": "5bc64c726d6107493a878948638719924af414b2e6f9460b8e7f8884e3f26d44",
+  "seconds": 2700.0,
+  "vehicle_arrivals": 378,
+  "pedestrian_arrivals": 112,
+  "unfinished_vehicles": 0,
+  "unfinished_pedestrians": 0,
+  "mean_vehicle_wait_s": 24.125396825396823,
+  "mean_vehicle_trip_s": 66.90264550264547,
+  "mean_pedestrian_wait_s": 21.285714285714278,
+  "mean_total_queue": 2.9029629629629627,
+  "max_total_queue": 17,
+  "episode_reward": -11545.1999999982,
+  "legacy_queue_return": -7838.0,
+  "reward_profile": "balanced_wait",
+  "observation_version": "research_v1",
+  "pedestrian_walkingarea_detail": 20,
+  "controller": "decision_requests",
+  "signal_plan_sha256": null,
+  "pedestrian_plan_sha256": "535b75cf9388a204f2334886351f459b7aca34a7651d39dc97254318b60ef48a",
+  "pedestrian_program_basis": "synthetic",
+  "signal_basis": "synthetic_assumption",
+  "demand_basis": "synthetic",
+  "demand_source": "m4_evening_v1",
+  "replay_label": null,
+  "reward_components": {
+    "legacy_queue_s": 7838.0,
+    "vehicle_stopped_s": 9136.599999998176,
+    "departure_delay_s": 27.799999999999955,
+    "pedestrian_wait_s": 2380.8000000000256,
+    "actual_switches": 95.0
+  },
+  "effective_vehicle_wait": {
+    "mean_s": 24.244444444444472,
+    "p95_s": 71.86000000000047,
+    "max_s": 246.59999999999454
+  },
+  "roadside_pedestrian_wait": {
+    "mean_s": 21.25714285714286,
+    "p95_s": 48.85000000000014,
+    "max_s": 52.80000000000021
+  },
+  "roadside_pedestrian_wait_by_crossing": {
+    "N": {
+      "mean_s": 23.257142857142856,
+      "p95_s": 45.020000000000095,
+      "max_s": 52.80000000000021
+    },
+    "E": {
+      "mean_s": 21.13571428571429,
+      "p95_s": 48.19000000000015,
+      "max_s": 51.800000000000196
+    },
+    "S": {
+      "mean_s": 16.828571428571433,
+      "p95_s": 46.740000000000116,
+      "max_s": 49.40000000000016
+    },
+    "W": {
+      "mean_s": 23.80714285714287,
+      "p95_s": 48.47000000000014,
+      "max_s": 51.60000000000019
+    }
+  },
+  "pedestrian_wait_coverage": {
+    "scheduled": 112,
+    "seen": 112
+  },
+  "effective_vehicle_wait_by_origin": {
+    "N": {
+      "mean_s": 16.13125000000001,
+      "p95_s": 44.280000000000086,
+      "max_s": 72.40000000000049
+    },
+    "E": {
+      "mean_s": 22.66530612244904,
+      "p95_s": 71.63000000000048,
+      "max_s": 98.20000000000086
+    },
+    "S": {
+      "mean_s": 16.51707317073171,
+      "p95_s": 45.79000000000012,
+      "max_s": 68.80000000000044
+    },
+    "W": {
+      "mean_s": 31.51346153846166,
+      "p95_s": 93.84000000000073,
+      "max_s": 133.80000000000095
+    },
+    "P": {
+      "mean_s": 42.63333333333307,
+      "p95_s": 181.36999999999824,
+      "max_s": 246.59999999999454
+    }
+  },
+  "effective_vehicle_wait_by_mode": {
+    "car": {
+      "mean_s": 25.349295774647953,
+      "p95_s": 74.2400000000004,
+      "max_s": 133.80000000000095
+    },
+    "motorcycle": {
+      "mean_s": 22.81818181818179,
+      "p95_s": 68.80000000000044,
+      "max_s": 246.59999999999454
+    }
+  },
+  "max_queue_by_arm": {
+    "N": 4,
+    "E": 7,
+    "S": 8,
+    "W": 8,
+    "P": 6
+  },
+  "mean_queue_by_arm": {
+    "N": 0.37807407407409577,
+    "E": 0.818296296296293,
+    "S": 0.4917037037037174,
+    "W": 1.206074074074056,
+    "P": 0.472592592592591
+  },
+  "mean_network_stopped_vehicles": 3.3839259259252503,
+  "safety_intervention_steps": 3012,
+  "safety_intervention_s": 602.4,
+  "queue_reference": {
+    "N": 63.672000000000004,
+    "E": 77.83390476190476,
+    "S": 6.506666666666666,
+    "W": 36.00876190476191,
+    "P": 18.82857142857143
+  },
+  "normalizer_note": "Storage proxies: 7.5 m/passenger lane, 3.5 m/motorcycle-only lane; wait/age 120 s; pedestrian queue 20. Not observed capacities.",
+  "jammed_pedestrians": 0,
+  "collisions": 0,
+  "emergency_braking": 0,
+  "emergency_stops": 0,
+  "vehicle_teleports": 0,
+  "pedestrian_teleports": 0
+}

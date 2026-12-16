@@ -1,0 +1,56 @@
+{
+  "scope": "flattened traffic-result report; excludes identifiers, horizon and training runtime",
+  "result_metric_count": 25,
+  "groups": {
+    "reward": [
+      "episode_reward"
+    ],
+    "waiting": [
+      "vehicle_wait_mean_s",
+      "vehicle_wait_p95_s",
+      "vehicle_wait_max_s",
+      "pedestrian_wait_mean_s",
+      "pedestrian_wait_p95_s",
+      "pedestrian_wait_max_s"
+    ],
+    "origin_fairness": [
+      "N_wait_mean_s",
+      "E_wait_mean_s",
+      "S_wait_mean_s",
+      "W_wait_mean_s",
+      "P_wait_mean_s",
+      "worst_origin_wait_mean_s"
+    ],
+    "completion": [
+      "vehicle_arrivals",
+      "pedestrian_arrivals",
+      "unfinished_vehicles",
+      "unfinished_pedestrians"
+    ],
+    "queue": [
+      "max_queue"
+    ],
+    "safety_diagnostics": [
+      "collisions",
+      "vehicle_teleports",
+      "pedestrian_teleports",
+      "jammed_pedestrians",
+      "emergency_braking",
+      "emergency_stops",
+      "safety_intervention_s"
+    ]
+  },
+  "primary_comparison_metrics": [
+    "vehicle_wait_mean_s",
+    "vehicle_wait_p95_s",
+    "pedestrian_wait_mean_s",
+    "pedestrian_wait_p95_s",
+    "P_wait_mean_s",
+    "worst_origin_wait_mean_s",
+    "episode_reward"
+  ],
+  "saved_formal_rows": 108,
+  "failed_rows_separate": 1,
+  "observation_dimensions": 65,
+  "final_comparison_available": false
+}

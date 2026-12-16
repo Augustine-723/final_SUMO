@@ -55,9 +55,9 @@ def prepare(out, counts, seed, layout=None):
         m_lat = math.pi * 6371000 / 180
         m_lon = m_lat * math.cos(math.radians(24.1241218))
         ET.SubElement(view, "decal", file=photo.name,
-                      centerX=str(x + ((east+west)/2 - 120.6751494)*m_lon),
-                      centerY=str(y + ((north+south)/2 - 24.1241218)*m_lat),
-                      width=str((east-west)*m_lon), height=str((north-south)*m_lat), layer="-100")
+                      centerX=str(118.9),
+                      centerY=str(50.5),
+                      width=str(130.2), height=str(105.3), layer="-100")
     write_xml(view, out / "view.xml")
     cfg = ET.Element("configuration")
     inputs = ET.SubElement(cfg, "input")

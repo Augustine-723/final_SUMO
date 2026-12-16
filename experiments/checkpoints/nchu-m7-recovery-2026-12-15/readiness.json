@@ -1,0 +1,105 @@
+{
+  "milestone": "M6",
+  "status": "passed",
+  "contract_sha256": "8eb53a6a713fac5b3b4934efcaeab7dec432b62d0d6e68802544957a9ca661c1",
+  "validation_kind": "static contract and generated-network audit, not traffic training or safety certification",
+  "runtime": {
+    "python": "3.11.18",
+    "platform": "Windows",
+    "machine": "AMD64",
+    "binaries": {
+      "sumo": "1.29.0",
+      "netconvert": "1.29.0"
+    },
+    "packages": {
+      "torch": "2.5.1+cpu",
+      "stable-baselines3": "2.4.1",
+      "gymnasium": "0.29.1",
+      "numpy": "1.26.4",
+      "traci": "1.29.0",
+      "sumolib": "1.29.0"
+    }
+  },
+  "budget": {
+    "decisions_per_episode": 540,
+    "episodes_per_model": 30,
+    "decisions_per_model": 16200,
+    "formal_models": 6,
+    "total_formal_decisions": 97200,
+    "pilot_episodes_per_algorithm": 2,
+    "pilots_excluded_from_formal_budget": true,
+    "max_batch_minutes": 60,
+    "tuning_trials_per_algorithm": 0
+  },
+  "scenarios": {
+    "offpeak": {
+      "demand_totals": {
+        "car": 106,
+        "motorcycle": 70,
+        "pedestrian": 36
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    },
+    "morning": {
+      "demand_totals": {
+        "car": 195,
+        "motorcycle": 141,
+        "pedestrian": 120
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    },
+    "evening": {
+      "demand_totals": {
+        "car": 213,
+        "motorcycle": 165,
+        "pedestrian": 112
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    },
+    "directional": {
+      "demand_totals": {
+        "car": 212,
+        "motorcycle": 150,
+        "pedestrian": 112
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    },
+    "reversal": {
+      "demand_totals": {
+        "car": 183,
+        "motorcycle": 135,
+        "pedestrian": 112
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    },
+    "pedestrian_parking_peak": {
+      "demand_totals": {
+        "car": 272,
+        "motorcycle": 324,
+        "pedestrian": 336
+      },
+      "horizon_s": 2700.0,
+      "observation_size": 65,
+      "actions": 2
+    }
+  },
+  "queue_reference_by_arm": {
+    "N": 63.672000000000004,
+    "E": 77.83390476190476,
+    "S": 6.506666666666666,
+    "W": 36.00876190476191,
+    "P": 18.82857142857143
+  },
+  "formal_training_started": false,
+  "next_step": "M7: separate quality-gated pilots, then DQN/PPO training in resumable <=60 minute batches"
+}

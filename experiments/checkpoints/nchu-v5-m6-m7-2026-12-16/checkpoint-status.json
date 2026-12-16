@@ -1,0 +1,77 @@
+{
+  "recorded_at": "2026-12-16T13:14:29.008166+08:00",
+  "version": "v5 / nchu_m6_v2",
+  "experiment": "nchu_m4_v5_smooth_walkpaths",
+  "contract_sha256": "8eb53a6a713fac5b3b4934efcaeab7dec432b62d0d6e68802544957a9ca661c1",
+  "status": "BLOCKED: DQN-11 episode 19 pedestrian jam; decision pending",
+  "formal_completed": 108,
+  "formal_target": 180,
+  "remaining": 72,
+  "saved_quality_totals": {
+    "collisions": 0,
+    "vehicle_teleports": 0,
+    "pedestrian_teleports": 0,
+    "unfinished_vehicles": 0,
+    "unfinished_pedestrians": 0,
+    "jammed_pedestrians": 0
+  },
+  "models": [
+    {
+      "algorithm": "DQN",
+      "seed": 11,
+      "episodes": 18,
+      "target": 30,
+      "status": "failed_quality_check",
+      "checkpoint": "checkpoints/episode_0018"
+    },
+    {
+      "algorithm": "DQN",
+      "seed": 22,
+      "episodes": 18,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0018"
+    },
+    {
+      "algorithm": "DQN",
+      "seed": 33,
+      "episodes": 18,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0018"
+    },
+    {
+      "algorithm": "PPO",
+      "seed": 11,
+      "episodes": 18,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0018"
+    },
+    {
+      "algorithm": "PPO",
+      "seed": 22,
+      "episodes": 18,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0018"
+    },
+    {
+      "algorithm": "PPO",
+      "seed": 33,
+      "episodes": 18,
+      "target": 30,
+      "status": "checkpointed",
+      "checkpoint": "checkpoints/episode_0018"
+    }
+  ],
+  "process_alive": false,
+  "lock_held": false,
+  "candidate_reserve_oncoming_applied": false,
+  "candidate_v6_started": false,
+  "final_evaluation_started": false,
+  "data_basis": "synthetic",
+  "report_metric_count": 25,
+  "primary_comparison_metric_count": 7,
+  "note": "Git snapshot contains summaries, CSVs and curve only; model/optimizer/replay/RNG/raw FCD remain in local results."
+}
